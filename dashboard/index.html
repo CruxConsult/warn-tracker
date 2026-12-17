@@ -80,6 +80,10 @@
   td { border-bottom: 1px solid var(--line); padding: 7px 8px; vertical-align: top; }
   td.n { text-align: right; font-variant-numeric: tabular-nums; }
   td .small, .small { color: var(--muted); font-size: 12px; }
+  a.emp { color: inherit; font-weight: 600; text-decoration: underline; text-decoration-color: #9fb6c9; text-underline-offset: 2px; }
+  a.emp:hover { text-decoration-color: currentColor; }
+  a.srclink { display: block; width: fit-content; margin-top: 2px; color: #1f5f8b; }
+  a.srclink.nolink { color: #5d6b7a; }
   .dupe { color: var(--warn); font-size: 12px; }
   .tablewrap { overflow-x: auto; }
   .tag { display: inline-block; background: #eef2f6; border-radius: 4px; padding: 0 6px; font-size: 12px; margin: 1px 2px 1px 0; }
@@ -145,8 +149,8 @@
       <p class="sub">Shaded: the period you picked. Dashed line: the same month a year earlier. Point at a bar for details.</p>
       <div class="timeline" id="timeline"><div class="tip" id="tip"></div></div>
     </div>
-    <div class="card"><h2>By sector <button class="info" data-info="i-sector" aria-expanded="false" aria-label="About this chart">i</button></h2>
-      <div class="infobox" id="i-sector"></div><p class="sub">Click a bar to filter.</p><div class="bars" id="b-sector"></div></div>
+    <div class="card"><h2><span id="sec-title">By sector</span> <button class="info" data-info="i-sector" aria-expanded="false" aria-label="About this chart">i</button></h2>
+      <div class="infobox" id="i-sector"></div><p class="sub" id="sec-sub">Click a bar to filter and see its subsectors.</p><div class="bars" id="b-sector"></div></div>
     <div class="card"><h2>By type of site <button class="info" data-info="i-site" aria-expanded="false" aria-label="About this chart">i</button></h2>
       <div class="infobox" id="i-site"></div><p class="sub">Click a bar to filter.</p><div class="bars" id="b-site"></div></div>
     <div class="card"><h2>Top companies <button class="info" data-info="i-company" aria-expanded="false" aria-label="About this chart">i</button></h2>
@@ -231,6 +235,8 @@
     return rows.filter(r => r.length > 1).map(r => Object.fromEntries(head.map((h, i) => [h, r[i] || ""])));
   }
 
+  let SUBS = {}, SUBPARENT = {};   // sector -> subsectors; subsector -> sector
+  const isSub = (x) => !!SUBPARENT[x];
   let N = [], T = [], META = {}, ALLMONTHS = [], shown = 50, COVERED = 0;
   const DEFAULTS = { q: "", sector: "", site: "", state: "", company: "", role: "", from: "", to: "", metric: "j" };
   const S = Object.assign({}, DEFAULTS);
@@ -251,7 +257,7 @@
 
   function matches(n, opts) {
     opts = opts || {};
-    if (S.sector && !n._sectors.includes(S.sector)) return false;
+    if (S.sector && !opts.noSector && !(isSub(S.sector) ? n._subs : n._sectors).includes(S.sector)) return false;
     if (S.site && n.site !== S.site) return false;
     if (S.state && n.state !== S.state) return false;
     if (S.company && n.parent !== S.company) return false;
@@ -414,9 +420,9 @@
       ["Dates:", `each notice is placed in the month of its notice date. Georgia, Michigan, New Jersey, Pennsylvania and Rhode Island publish no notice date, so for them the month is estimated as two months before the layoff date (the usual gap)${est ? `: ${fmt.format(est)} notices in this view have an estimated month` : ""}. The latest month is incomplete.`],
       ["Limitations:", "states post notices days or weeks after employers file them, so recent months fill in over time. A single large notice can create a spike: pointing at a bar names it when it is 20% or more of the month."]]);
     info("i-sector", [
-      ["What it is:", `${unit()} by industry sector of the employer. A notice can be in up to two sectors, so the bars can add up to more than the total.`],
-      ["Where it comes from:", `an AI model (${META.model || "OpenAI"}) sorted each employer into sectors from its name, location and what it knows about the company. WARN notices themselves don't record an industry.`],
-      ["Limitations:", `in a check against the official industry codes eight states record, the AI found about three-quarters of transport and warehousing employers, and most of its 'wrong' tags were arguable rather than wrong. It can still mislabel little-known firms. ${untagged ? `${fmt.format(untagged)} notices in this view couldn't be sorted into a sector and aren't shown.` : ""}`]]);
+      ["What it is:", `${unit()} by industry sector of the employer${Object.keys(SUBS).length ? ", or, once you pick a sector, by its subsectors (for example automotive › parts suppliers)" : ""}. A notice can be in more than one sector or subsector, so the bars can add up to more than the total.`],
+      ["Where it comes from:", `an AI model (${META.model || "OpenAI"}) sorted each employer into sectors${Object.keys(SUBS).length ? " and subsectors" : ""} from a fixed list, using its name, location and what it knows about the company. WARN notices themselves don't record an industry.`],
+      ["Limitations:", `in a check against the official industry codes eight states record, the AI found about three-quarters of transport and warehousing employers, and most of its 'wrong' tags were arguable rather than wrong. Subsectors are a finer split, so they are wrong more often than sectors, especially for firms whose name doesn't say what they do; some employers get a sector but no subsector. ${untagged ? `${fmt.format(untagged)} notices in this view couldn't be sorted into a sector and aren't shown.` : ""}`]]);
     info("i-site", [
       ["What it is:", `${unit()} by the type of workplace the notice is for, e.g. contact centres, warehouses or stores. Use it to follow a kind of job across industries: 'contact centre' for customer service, for example.`],
       ["Where it comes from:", "an AI model's judgement from the employer's name and address (e.g. 'Customer Care Center', 'Distribution Center')."],
@@ -446,16 +452,22 @@
       const dcell = el("td", null, n.notice_date || n.first_seen);
       if (n.date_basis && n.date_basis !== "notice date") dcell.appendChild(el("div", "small", n.date_basis === "first published" ? "date published" : "month estimated"));
       tr.appendChild(dcell);
-      const e = el("td"); e.appendChild(el("div", null, n.employer));
+      const e = el("td"), src = safeUrl(n.source_url || n.letter_url);
+      const link = (text, href, cls, title) => { const a = el("a", cls, text); a.href = href; a.target = "_blank"; a.rel = "noopener"; if (title) a.title = title; return a; };
+      if (src) e.appendChild(link(n.employer, src, "emp", "Open the notice as the state published it"));
+      else e.appendChild(el("div", null, n.employer));
       if (n.parent && n.parent.toLowerCase() !== n.employer.toLowerCase()) e.appendChild(el("div", "small", n.parent));
       if (n.job_titles) e.appendChild(el("div", "small", "Titles: " + n.job_titles));
       if (n.dup) e.appendChild(el("div", "dupe", "Possibly the same cut as an earlier notice: counted once in job totals"));
-      const u = safeUrl(n.letter_url); if (u) { const a = el("a", "small", "Notice letter"); a.href = u; a.target = "_blank"; a.rel = "noopener"; e.appendChild(a); }
+      const page = safeUrl((META.state_pages || {})[n.state]);
+      if (src) e.appendChild(link(/\.pdf(\?|$)/i.test(src) || n.letter_url ? "Notice letter (PDF) ↗" : "State's page for this notice ↗", src, "small srclink"));
+      else if (page) e.appendChild(link(`No link to this notice: ${n.state}'s WARN list ↗`, page, "small srclink nolink", "This state doesn't publish a link for each notice. Find it on the state's list by employer and date."));
       tr.appendChild(e);
       tr.appendChild(el("td", null, n.state));
       tr.appendChild(el("td", "small", n.location));
       tr.appendChild(el("td", "n", (+n.jobs) ? fmt.format(+n.jobs) : "not given"));
-      const s = el("td"); for (const x of n._sectors) s.appendChild(el("span", "tag", x)); if (n.site && n.site !== "unknown") s.appendChild(el("div", "small", n.site)); tr.appendChild(s);
+      const s = el("td");
+      for (const x of n._sectors) { const sub = n._subs.filter(u => SUBPARENT[u] === x); s.appendChild(el("span", "tag", sub.length ? x + " › " + sub.join(", ") : x)); } if (n.site && n.site !== "unknown") s.appendChild(el("div", "small", n.site)); tr.appendChild(s);
       tb.appendChild(tr);
     }
     $("tbl-sub").textContent = `${fmt.format(rows.length)} notices, newest first` + (rows.length > shown ? ` (showing ${fmt.format(shown)})` : "");
@@ -464,7 +476,7 @@
 
   function chips() {
     const box = $("chips"); box.textContent = "";
-    const names = { q: "Search", sector: "Sector", site: "Site", state: "State", company: "Company", role: "Role", from: "From", to: "To" };
+    const names = { q: "Search", sector: isSub(S.sector) ? "Subsector" : "Sector", site: "Site", state: "State", company: "Company", role: "Role", from: "From", to: "To" };
     for (const k of Object.keys(names)) if (S[k]) {
       const c = el("span", "chip", `${names[k]}: ${k === "from" || k === "to" ? dayLabel(S[k]) : S[k]}  ✕`);
       c.title = "Remove this filter"; c.onclick = () => { S[k] = ""; syncInputs(); update(); };
@@ -482,11 +494,19 @@
     const sec = {}, site = {}, comp = {}, st = {};
     for (const n of rows) {
       const v = value(n);
-      for (const x of n._sectors) add(sec, x, v);
+      if (!S.sector) for (const x of n._sectors) add(sec, x, v);
+      else if (!isSub(S.sector)) for (const x of n._subs) if (SUBPARENT[x] === S.sector) add(sec, x, v);
       if (n.site && n.site !== "unknown") add(site, n.site, v);
       add(comp, n.parent, v); add(st, n.state, v);
     }
-    bars("b-sector", sec, toggle("sector"), S.sector, 18);
+    const top = S.sector ? (isSub(S.sector) ? SUBPARENT[S.sector] : S.sector) : "";
+    if (isSub(S.sector)) {   // a subsector picked: still show its siblings, for comparison
+      for (const n of N) if (n._subs.length && n._sectors.includes(top) && matches(n, { noSector: true }))
+        for (const x of n._subs) if (SUBPARENT[x] === top) add(sec, x, value(n));
+    }
+    $("sec-title").textContent = top && Object.keys(SUBS).length ? "Subsectors of " + top : "By sector";
+    $("sec-sub").textContent = !top ? "Click a bar to filter and see its subsectors." : isSub(S.sector) ? `Showing all of ${top}'s subsectors for comparison. Click another to switch, or the highlighted one to go back to all of ${top}.` : `Click a bar to narrow down. Notices with no subsector aren't shown here. Pick "All sectors" to go back.`;
+    bars("b-sector", sec, (k) => { S.sector = S.sector === k ? (isSub(k) ? SUBPARENT[k] : "") : k; shown = 50; syncInputs(); update(); }, S.sector, 19);
     bars("b-site", site, toggle("site"), S.site, 12);
     bars("b-company", comp, toggle("company"), S.company, 15);
     bars("b-state", st, toggle("state"), S.state, 15);
@@ -511,7 +531,7 @@
 
   function downloadCSV() {
     const rows = N.filter(n => matches(n));
-    const cols = ["month", "date_basis", "notice_date", "first_seen", "effective_date", "state", "employer", "parent", "sectors", "site", "ai_confidence", "location", "jobs", "possible_duplicate_of", "job_titles", "letter_url"];
+    const cols = ["month", "date_basis", "notice_date", "first_seen", "effective_date", "state", "employer", "parent", "sectors", "subsectors", "site", "ai_confidence", "location", "jobs", "possible_duplicate_of", "job_titles", "letter_url", "source_url"];
     const esc = (v) => /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
     const text = [cols.join(",")].concat(rows.map(n => cols.map(c => esc(String(n[c] || ""))).join(","))).join("\n");
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/csv" }));
@@ -529,6 +549,7 @@
     const today = new Date().toISOString().slice(0, 7);
     for (const n of N) {
       n._sectors = n.sectors ? n.sectors.split("; ").filter(Boolean) : [];
+      n._subs = n.subsectors ? n.subsectors.split("; ").filter(Boolean) : [];
       n._roles = roles[n.id] || [];
       n._text = (n.employer + " " + n.parent + " " + n.location + " " + n.job_titles).toLowerCase();
       n.dup = !!n.possible_duplicate_of;
@@ -543,7 +564,13 @@
     $("hdr").textContent = `US layoff and closure notices filed under the WARN Act since ${monthLabel((META.since || "").slice(0, 7))}: ${fmt.format(N.length)} notices. Updated daily` + (gen ? `, last on ${gen.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}` : "") + ". Source: state notices collected by Big Local News (Stanford); sectors, companies, sites and job titles tagged by AI.";
     $("app").textContent = ""; $("app").appendChild($("tpl").content.cloneNode(true));
     wireInfo();
-    fillSelect("f-sector", "All sectors", META.sectors || []);
+    SUBS = META.subsectors || {}; SUBPARENT = {};
+    for (const [k, v] of Object.entries(SUBS)) for (const x of v) SUBPARENT[x] = k;
+    const fs = $("f-sector"); fs.textContent = ""; fs.appendChild(el("option", null, "All sectors")).value = "";
+    for (const k of [...(META.sectors || [])].sort()) {
+      const o = el("option", null, k); o.value = k; fs.appendChild(o);
+      for (const x of SUBS[k] || []) { const so = el("option", null, "\u00a0\u00a0\u00a0\u2013 " + x); so.value = x; fs.appendChild(so); }
+    }
     fillSelect("f-site", "All sites", (META.sites || []).filter(s => s !== "unknown"));
     fillSelect("f-state", "All states", [...new Set(N.map(n => n.state))].filter(Boolean).sort());
     const about = $("about"), notes = [
@@ -551,6 +578,7 @@
       "Each row is one WARN notice: an employer's legally required advance warning to a state of a plant closure or mass layoff (usually 50+ workers at a site). Smaller layoffs, and employers who don't file, are not here.",
       `Coverage: ${COVERED} states plus DC. Not covered: ${NOT_COVERED}. Some states lag or have gaps; see the table below. When comparing periods, check that the states involved were covered in both.`,
       "Dates: the notice date where the state gives one. Georgia, Michigan, New Jersey, Pennsylvania and Rhode Island publish no notice date, so for them the date is estimated as 60 days before the layoff date; the date_basis column in downloads says which. The From and To filters use these exact days, so for those five states a notice can fall just inside or outside the range you pick.",
+      "Links: an employer's name links to the notice itself where the state publishes one: the letter the employer filed (Ohio, Kentucky, some Michigan notices) or the state's page for that notice (Arizona, Delaware, Hawaii, Kansas, Maine, Vermont). Other states publish only a list or a spreadsheet, so those notices link to the state's WARN page, where you can find them by employer and date. The linked document is the version to check and quote, not this tracker.",
       "Job counts: about 1 in 12 notices give no job count, mostly from New York, Arizona, Maine, Hawaii and Kansas. Notices that look like the same cut reported twice (same company and job count within 90 days) are counted once in job totals and marked in the table.",
       "Sectors, parent companies, site types and job titles are assigned by an AI model (" + (META.model || "OpenAI") + "). They are usually right but not always.",
       "Share a view by copying the page address: it keeps your filters. Downloads are marked as unverified."];
