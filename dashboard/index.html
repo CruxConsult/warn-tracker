@@ -494,7 +494,7 @@
     const sec = {}, site = {}, comp = {}, st = {};
     for (const n of rows) {
       const v = value(n);
-      if (!S.sector) for (const x of n._sectors) add(sec, x, v);
+      if (!S.sector || !Object.keys(SUBS).length) for (const x of n._sectors) add(sec, x, v);
       else if (!isSub(S.sector)) for (const x of n._subs) if (SUBPARENT[x] === S.sector) add(sec, x, v);
       if (n.site && n.site !== "unknown") add(site, n.site, v);
       add(comp, n.parent, v); add(st, n.state, v);
