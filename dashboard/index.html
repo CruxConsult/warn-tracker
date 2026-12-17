@@ -111,8 +111,8 @@
     <label>Sector <select id="f-sector"></select></label>
     <label>Type of site <select id="f-site"></select></label>
     <label>State <select id="f-state"></select></label>
-    <label class="m">From <input id="f-from" type="month"></label>
-    <label class="m">To <input id="f-to" type="month"></label>
+    <label class="m">From <input id="f-from" type="date"></label>
+    <label class="m">To <input id="f-to" type="date"></label>
     <div style="display:flex;gap:6px;align-items:end">
       <div class="seg" role="group" aria-label="Measure"><button id="m-j" class="on">Jobs</button><button id="m-n">Notices</button></div>
       <button class="btn" id="reset">Reset</button>
@@ -196,6 +196,21 @@
   const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
   const monthLabel = (m) => m ? MONTHS[+m.slice(5, 7) - 1] + " " + m.slice(0, 4) : "";
   const addMonths = (m, k) => { let y = +m.slice(0, 4), mo = +m.slice(5, 7) - 1 + k; y += Math.floor(mo / 12); mo = ((mo % 12) + 12) % 12; return y + "-" + String(mo + 1).padStart(2, "0"); };
+  const dayLabel = (d) => d ? +d.slice(8, 10) + " " + MONTHS[+d.slice(5, 7) - 1] + " " + d.slice(0, 4) : "";
+  const monthEnd = (m) => { const n = addMonths(m, 1); return new Date(Date.UTC(+n.slice(0, 4), +n.slice(5, 7) - 1, 0)).toISOString().slice(0, 10); };
+  const addYears = (d, k) => { const y = +d.slice(0, 4) + k, md = d.slice(5); return y + "-" + (md === "02-29" ? "02-28" : md); };
+  const isDay = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d || "");
+  // the exact day used for date filters: the notice date, else the published date, else the estimate
+  function dayOf(n) {
+    let d = "";
+    if (n.date_basis === "notice date") d = (n.notice_date || "").slice(0, 10);
+    else if (n.date_basis === "first published") d = (n.first_seen || "").slice(0, 10);
+    else if (isDay(n.effective_date)) {
+      d = new Date(Date.parse(n.effective_date + "T00:00:00Z") - 60 * 864e5).toISOString().slice(0, 10);
+      const fs = (n.first_seen || "").slice(0, 10); if (isDay(fs) && fs < d) d = fs;
+    }
+    return isDay(d) && d.slice(0, 7) === n.month ? d : n.month + "-01";
+  }
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const safeUrl = (u) => /^https?:\/\//i.test(u || "") ? u : null;
   const jobsOf = (n) => n.dup ? 0 : (+n.jobs || 0);        // likely duplicates count once
@@ -223,6 +238,10 @@
   function readHash() {
     const p = new URLSearchParams(location.hash.slice(1));
     for (const k of Object.keys(S)) S[k] = p.has(k) ? p.get(k) : DEFAULTS[k];
+    // older links used whole months
+    if (/^\d{4}-\d{2}$/.test(S.from)) S.from += "-01";
+    if (/^\d{4}-\d{2}$/.test(S.to)) S.to = monthEnd(S.to);
+    if (!isDay(S.from)) S.from = ""; if (!isDay(S.to)) S.to = "";
   }
   function writeHash() {
     const p = new URLSearchParams();
@@ -239,8 +258,8 @@
     if (S.role && !n._roles.includes(S.role)) return false;
     if (S.q && !n._text.includes(S.q.toLowerCase())) return false;
     if (!opts.anyDate) {
-      if (S.from && n.month < S.from) return false;
-      if (S.to && n.month > S.to) return false;
+      if (S.from && n._day < S.from) return false;
+      if (S.to && n._day > S.to) return false;
     }
     return true;
   }
@@ -303,7 +322,7 @@
       const lab = mk("text", { x: P.l - 6, y: yy + 4, "text-anchor": "end", "font-size": 11, fill: "#5d6b7a" }); lab.textContent = fmt.format(Math.round(max * g)); svg.appendChild(lab);
     }
     months.forEach((m, i) => {
-      const inRange = (!S.from || m >= S.from) && (!S.to || m <= S.to);
+      const inRange = (!S.from || m >= S.from.slice(0, 7)) && (!S.to || m <= S.to.slice(0, 7));
       if (inRange && (S.from || S.to)) svg.appendChild(mk("rect", { x: P.l + i * bw, y: P.t, width: bw, height: H - P.t - P.b, fill: "#f3f7fb" }));
       const v = byM[m] || 0;
       const r = mk("rect", { x: P.l + i * bw + bw * 0.12, y: y(v), width: Math.max(1, bw * 0.76), height: H - P.b - y(v), fill: inRange ? "#1f5f8b" : "#9fb6c9", rx: 1.5 });
@@ -330,9 +349,9 @@
     const last = ALLMONTHS[ALLMONTHS.length - 1], thisMonth = new Date().toISOString().slice(0, 7);
     const lastFull = last === thisMonth ? addMonths(last, -1) : last;
     const ranged = !!(S.from || S.to);
-    const to = S.to || (ranged ? last : lastFull), from = S.from || (ranged ? ALLMONTHS[0] : addMonths(lastFull, -11));
-    return { ranged, from, to, pf: addMonths(from, -12), pt: addMonths(to, -12),
-             label: ranged ? "vs a year earlier" : "in the 12 months to " + monthLabel(to) + " vs the 12 before" };
+    const to = S.to || (ranged ? monthEnd(last) : monthEnd(lastFull)), from = S.from || (ranged ? ALLMONTHS[0] + "-01" : addMonths(lastFull, -11) + "-01");
+    return { ranged, from, to, pf: addYears(from, -1), pt: addYears(to, -1),
+             label: ranged ? "vs a year earlier" : "in the 12 months to " + monthLabel(lastFull) + " vs the 12 before" };
   }
 
   function kpis(rows) {
@@ -350,9 +369,9 @@
     } else flag.hidden = true;
     // year-on-year
     const P = periods();
-    if (P.pf < ALLMONTHS[0]) { $("k-jd").textContent = "no year-earlier data for this period"; $("k-jd").className = "d note"; return; }
+    if (P.pf.slice(0, 7) < ALLMONTHS[0]) { $("k-jd").textContent = "no year-earlier data for this period"; $("k-jd").className = "d note"; return; }
     const sel = N.filter(n => matches(n, { anyDate: true }));
-    const now = sel.filter(n => n.month >= P.from && n.month <= P.to), prev = sel.filter(n => n.month >= P.pf && n.month <= P.pt);
+    const now = sel.filter(n => n._day >= P.from && n._day <= P.to), prev = sel.filter(n => n._day >= P.pf && n._day <= P.pt);
     const ch = (a, b, id) => {
       if (!b) return;
       if (b < 10) { $(id).textContent = `${fmt.format(a)} vs ${fmt.format(b)} (${P.label.replace(/^vs |^in /, "")})`; $(id).className = "d note"; return; }
@@ -379,7 +398,7 @@
       ["What it is:", "the total number of jobs that employers said would be affected, added up across the notices in your current view."],
       ["Where it comes from:", "the 'number affected' each employer reported on its WARN notice to the state, as collected by Big Local News (Stanford)."],
       ["Limitations:", `${cov} ${fmt.format(noJobs)} of these ${fmt.format(rows.length)} notices (${pct(noJobs, rows.length)}) give no job count, so they add nothing here${worst ? `; most are from ${worst}` : ""}. ${dups ? `${fmt.format(dups)} notices look like the same cut reported twice (same company and job count within 90 days) and are counted once. ` : ""}Employers report planned numbers; the final number can differ. Only layoffs big enough to need a WARN notice (usually 50+ at one site) appear.`],
-      ["Change figure:", `compares ${P.ranged ? "the period you picked with the same months a year earlier" : `the 12 months to ${monthLabel(P.to)} with the 12 before (the current, unfinished month is left out)`}, for the same filters. A big single notice can swing it: check the note below the figure.`]]);
+      ["Change figure:", `compares ${P.ranged ? "the dates you picked with the same dates a year earlier" : `the 12 months to ${monthLabel(P.to.slice(0, 7))} with the 12 before (the current, unfinished month is left out)`}, for the same filters. A big single notice can swing it: check the note below the figure.`]]);
     info("i-comp", [
       ["What it is:", "how many different companies filed the notices in your view, grouped by parent company (so FedEx's many legal entities count once)."],
       ["Why it's useful:", "it shows how widespread layoffs are, and isn't inflated by a company filing a separate notice for each site."],
@@ -447,7 +466,7 @@
     const box = $("chips"); box.textContent = "";
     const names = { q: "Search", sector: "Sector", site: "Site", state: "State", company: "Company", role: "Role", from: "From", to: "To" };
     for (const k of Object.keys(names)) if (S[k]) {
-      const c = el("span", "chip", `${names[k]}: ${k === "from" || k === "to" ? monthLabel(S[k]) : S[k]}  ✕`);
+      const c = el("span", "chip", `${names[k]}: ${k === "from" || k === "to" ? dayLabel(S[k]) : S[k]}  ✕`);
       c.title = "Remove this filter"; c.onclick = () => { S[k] = ""; syncInputs(); update(); };
       box.appendChild(c);
     }
@@ -456,7 +475,7 @@
   function update() {
     writeHash(); chips();
     const anyDate = N.filter(n => matches(n, { anyDate: true }));
-    const rows = anyDate.filter(n => (!S.from || n.month >= S.from) && (!S.to || n.month <= S.to));
+    const rows = anyDate.filter(n => (!S.from || n._day >= S.from) && (!S.to || n._day <= S.to));
     $("t-title").textContent = (S.metric === "j" ? "Jobs affected" : "Notices") + " by month";
     timeline(anyDate); kpis(rows); explain(rows);
     const add = (o, k, v) => { o[k] = (o[k] || 0) + v; };
@@ -513,10 +532,12 @@
       n._roles = roles[n.id] || [];
       n._text = (n.employer + " " + n.parent + " " + n.location + " " + n.job_titles).toLowerCase();
       n.dup = !!n.possible_duplicate_of;
+      n._day = n.month ? dayOf(n) : "";
     }
     N = N.filter(n => n.month && n.month <= today);
     COVERED = new Set((META.coverage || []).filter(c => c.rows > 0 && c.state !== "DC").map(c => c.state)).size || new Set(N.map(n => n.state)).size;
     const ms = N.map(n => n.month).sort();
+    if (ms.length) for (const id of ["f-from", "f-to"]) { $(id).min = ms[0] + "-01"; $(id).max = new Date().toISOString().slice(0, 10); }
     ALLMONTHS = []; if (ms.length) for (let m = ms[0]; m <= ms[ms.length - 1]; m = addMonths(m, 1)) ALLMONTHS.push(m);
     const gen = META.generated ? new Date(META.generated) : null;
     $("hdr").textContent = `US layoff and closure notices filed under the WARN Act since ${monthLabel((META.since || "").slice(0, 7))}: ${fmt.format(N.length)} notices. Updated daily` + (gen ? `, last on ${gen.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}` : "") + ". Source: state notices collected by Big Local News (Stanford); sectors, companies, sites and job titles tagged by AI.";
@@ -529,7 +550,7 @@
       "THIS IS A PROOF OF CONCEPT. Nothing here has been checked by a person. Verify every figure against the original state notice before using it.",
       "Each row is one WARN notice: an employer's legally required advance warning to a state of a plant closure or mass layoff (usually 50+ workers at a site). Smaller layoffs, and employers who don't file, are not here.",
       `Coverage: ${COVERED} states plus DC. Not covered: ${NOT_COVERED}. Some states lag or have gaps; see the table below. When comparing periods, check that the states involved were covered in both.`,
-      "Dates: the notice date where the state gives one. Georgia, Michigan, New Jersey, Pennsylvania and Rhode Island publish no notice date, so for them the month is estimated as two months before the layoff date; the date_basis column in downloads says which.",
+      "Dates: the notice date where the state gives one. Georgia, Michigan, New Jersey, Pennsylvania and Rhode Island publish no notice date, so for them the date is estimated as 60 days before the layoff date; the date_basis column in downloads says which. The From and To filters use these exact days, so for those five states a notice can fall just inside or outside the range you pick.",
       "Job counts: about 1 in 12 notices give no job count, mostly from New York, Arizona, Maine, Hawaii and Kansas. Notices that look like the same cut reported twice (same company and job count within 90 days) are counted once in job totals and marked in the table.",
       "Sectors, parent companies, site types and job titles are assigned by an AI model (" + (META.model || "OpenAI") + "). They are usually right but not always.",
       "Share a view by copying the page address: it keeps your filters. Downloads are marked as unverified."];
