@@ -82,6 +82,7 @@
   td .small, .small { color: var(--muted); font-size: 12px; }
   a.emp { color: inherit; font-weight: 600; text-decoration: underline; text-decoration-color: #9fb6c9; text-underline-offset: 2px; }
   a.emp:hover { text-decoration-color: currentColor; }
+  .fixed { display: block; font-size: 11.5px; color: #1d6b3a; margin-bottom: 2px; }
   a.srclink { display: block; width: fit-content; margin-top: 2px; color: #1f5f8b; }
   a.srclink.nolink { color: #5d6b7a; }
   .dupe { color: var(--warn); font-size: 12px; }
@@ -459,6 +460,7 @@
       ["What it is:", `${unit()} by industry sector of the employer${Object.keys(SUBS).length ? ", or, once you pick a sector, by its subsectors (for example automotive › parts suppliers)" : ""}. A notice can be in more than one sector or subsector, so the bars can add up to more than the total.`],
       ["Where it comes from:", `an AI model (${META.model || "OpenAI"}) sorted each employer into sectors${Object.keys(SUBS).length ? " and subsectors" : ""} from a fixed list, using its name, location and what it knows about the company. WARN notices themselves don't record an industry.`],
       ["Limitations:", `in a check against the official industry codes eight states record, the AI found about three-quarters of transport and warehousing employers, and most of its 'wrong' tags were arguable rather than wrong. Subsectors are a finer split, so they are wrong more often than sectors, especially for firms whose name doesn't say what they do; some employers get a sector but no subsector. ${untagged ? `${fmt.format(untagged)} notices in this view couldn't be sorted into a sector and aren't shown.` : ""}`],
+      ...(META.corrected ? [["Corrections:", `${fmt.format(META.corrected)} notices (all dates) have their sector set by hand from the corrections list rather than by the AI. They're marked "checked by hand" in the table.`]] : []),
       ...subReliability()]);
     info("i-site", [
       ["What it is:", `${unit()} by the type of workplace the notice is for, e.g. contact centres, warehouses or stores. Use it to follow a kind of job across industries: 'contact centre' for customer service, for example.`],
@@ -504,6 +506,7 @@
       tr.appendChild(el("td", "small", n.location));
       tr.appendChild(el("td", "n", (+n.jobs) ? fmt.format(+n.jobs) : "not given"));
       const s = el("td");
+      if (n.ai_confidence === "corrected") { const c = el("span", "fixed", "✓ checked by hand"); c.title = "Sector set by hand in the corrections list, not by the AI"; s.appendChild(c); }
       for (const x of n._sectors) { const sub = n._subs.filter(u => SUBPARENT[u] === x); s.appendChild(el("span", "tag", sub.length ? x + " › " + sub.join(", ") : x)); } if (n.site && n.site !== "unknown") s.appendChild(el("div", "small", n.site)); tr.appendChild(s);
       tb.appendChild(tr);
     }
