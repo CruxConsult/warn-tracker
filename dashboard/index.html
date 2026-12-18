@@ -238,6 +238,29 @@
 
   let SUBS = {}, SUBPARENT = {};   // sector -> subsectors; subsector -> sector
   const isSub = (x) => !!SUBPARENT[x];
+  // Subsector accuracy check against the industry codes 8 states record (warn_alerts.py
+  // --evaluate-sectors): [states code it, AI found of those, AI picked, states agree].
+  const CHECK_DATE = "18 Dec 2026";
+  const SUB_CHECK = {"dealers":[10,5,15,5],"parts suppliers":[31,17,69,17],"repair & aftermarket":[5,2,9,2],"vehicle makers":[7,5,20,5],"airlines":[43,31,41,31],"airports & ground handling":[20,11,22,11],"engineering & infrastructure":[21,8,17,8],"facilities services":[4,0,12,0],"property management & real estate":[14,8,21,8],"K-12":[6,4,7,4],"higher education":[9,8,12,8],"electric & gas utilities":[13,8,9,8],"mining":[29,28,44,28],"oil & gas":[2,1,12,1],"waste & recycling":[5,2,4,2],"banks":[18,16,29,16],"investment & asset management":[22,9,14,9],"mortgage & lending":[17,6,16,6],"health insurers":[2,2,11,2],"home health":[1,0,5,0],"hospitals & health systems":[27,23,35,23],"labs & diagnostics":[6,5,9,5],"nursing & long-term care":[19,13,21,13],"physician & outpatient":[17,12,17,12],"casinos & gaming":[8,8,12,8],"catering & contract food":[18,15,34,15],"hotels":[78,70,93,70],"restaurants":[82,55,65,55],"aerospace & defence":[7,6,18,6],"building materials":[46,10,44,10],"food & beverage":[91,64,95,64],"furniture & wood":[40,14,31,14],"machinery & equipment":[65,41,157,41],"medical devices":[14,9,19,9],"metals & steel":[156,35,65,35],"packaging & paper":[25,21,93,21],"pharma & biotech":[16,14,22,14],"semiconductors & electronics":[39,7,29,7],"textiles & apparel":[32,11,18,11],"marketing & advertising":[7,1,9,1],"news & publishing":[17,12,24,12],"telecom & cable":[10,8,24,8],"last-mile & courier":[4,0,10,0],"parcel carriers & postal":[20,6,11,6],"medical transport":[3,3,11,3],"school buses":[6,4,7,4],"transit & buses":[20,13,23,13],"accounting":[5,2,2,2],"call centres & outsourcing":[5,2,28,2],"cleaning & janitorial":[6,3,17,3],"consulting":[25,4,35,4],"security services":[12,12,23,12],"staffing":[18,13,30,13],"freight rail":[6,0,7,0],"grocery":[31,23,33,23],"home & DIY":[12,9,20,9],"pharmacies & drugstores":[7,3,7,3],"IT services":[19,6,11,6],"software":[2,1,14,1],"truckload & LTL carriers":[56,27,52,27],"cold storage":[5,3,3,3]};
+  function quality(sub) {
+    const c = SUB_CHECK[sub]; if (!c || (c[0] < 5 && c[2] < 5)) return { q: "unchecked" };
+    const finds = c[0] ? c[1] / c[0] : null, agrees = c[2] ? c[3] / c[2] : null;
+    const rough = (finds !== null && finds < 0.5) || (agrees !== null && agrees < 0.4);
+    return { q: rough ? "rough" : "good", finds, agrees, c };
+  }
+  const share = (x) => x === null ? "–" : Math.round(x * 100) + "%";
+  // The subsector part of the sector info box: how each subsector of the chosen sector did.
+  function subReliability() {
+    const subs = SUBS[S.sector] || []; if (!subs.length) return [];
+    const by = { good: [], rough: [], unchecked: [] };
+    for (const x of subs) { const r = quality(x); by[r.q].push(r.q === "unchecked" ? x : `${x} (found ${share(r.finds)}, right ${share(r.agrees)})`); }
+    const out = [`Subsectors of ${S.sector}, as checked on ${CHECK_DATE} against the industry codes eight states record. 'Found': of the employers the states put in a subsector, the share the AI put there too. 'Right': of the employers the AI put there, the share the states agree with. Based on small numbers, and the states' codes are imperfect too: they often code a site by its parent company's industry.`];
+    if (by.good.length) out.push(["Reliable enough:", by.good.join("; ") + "."]);
+    if (by.rough.length) out.push(["Rough (marked in the list):", by.rough.join("; ") + ". Treat these as a starting point and check each notice."]);
+    if (by.unchecked.length) out.push(["Not checked:", by.unchecked.join(", ") + " (no matching industry code, or too few employers to tell)."]);
+    if (S.sub) { const r = quality(S.sub); out.unshift(["This subsector:", r.q === "unchecked" ? `${S.sub} couldn't be checked.` : `${S.sub} is ${r.q === "rough" ? "rough" : "reliable enough"}: found ${share(r.finds)}, right ${share(r.agrees)}.`]); }
+    return out;
+  }
   let N = [], T = [], META = {}, ALLMONTHS = [], shown = 50, COVERED = 0;
   const DEFAULTS = { q: "", sector: "", sub: "", site: "", state: "", company: "", role: "", from: "", to: "", metric: "j" };
   const S = Object.assign({}, DEFAULTS);
@@ -427,7 +450,8 @@
     info("i-sector", [
       ["What it is:", `${unit()} by industry sector of the employer${Object.keys(SUBS).length ? ", or, once you pick a sector, by its subsectors (for example automotive › parts suppliers)" : ""}. A notice can be in more than one sector or subsector, so the bars can add up to more than the total.`],
       ["Where it comes from:", `an AI model (${META.model || "OpenAI"}) sorted each employer into sectors${Object.keys(SUBS).length ? " and subsectors" : ""} from a fixed list, using its name, location and what it knows about the company. WARN notices themselves don't record an industry.`],
-      ["Limitations:", `in a check against the official industry codes eight states record, the AI found about three-quarters of transport and warehousing employers, and most of its 'wrong' tags were arguable rather than wrong. Subsectors are a finer split, so they are wrong more often than sectors, especially for firms whose name doesn't say what they do; some employers get a sector but no subsector. ${untagged ? `${fmt.format(untagged)} notices in this view couldn't be sorted into a sector and aren't shown.` : ""}`]]);
+      ["Limitations:", `in a check against the official industry codes eight states record, the AI found about three-quarters of transport and warehousing employers, and most of its 'wrong' tags were arguable rather than wrong. Subsectors are a finer split, so they are wrong more often than sectors, especially for firms whose name doesn't say what they do; some employers get a sector but no subsector. ${untagged ? `${fmt.format(untagged)} notices in this view couldn't be sorted into a sector and aren't shown.` : ""}`],
+      ...subReliability()]);
     info("i-site", [
       ["What it is:", `${unit()} by the type of workplace the notice is for, e.g. contact centres, warehouses or stores. Use it to follow a kind of job across industries: 'contact centre' for customer service, for example.`],
       ["Where it comes from:", "an AI model's judgement from the employer's name and address (e.g. 'Customer Care Center', 'Distribution Center')."],
@@ -530,6 +554,7 @@
   function syncInputs() {
     const has = Object.keys(SUBS).length;
     fillSelect("f-sub", !has ? "Not available yet" : S.sector ? `All of ${S.sector}` : "Pick a sector first", SUBS[S.sector] || []);
+    for (const o of $("f-sub").options) if (o.value && quality(o.value).q === "rough") o.textContent = o.value + " (rough)";
     $("f-sub").disabled = !S.sector || !has;
     $("f-q").value = S.q; $("f-sector").value = S.sector; $("f-sub").value = S.sub; $("f-site").value = S.site; $("f-state").value = S.state;
     $("f-from").value = S.from; $("f-to").value = S.to;
