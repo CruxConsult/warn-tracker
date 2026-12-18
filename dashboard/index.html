@@ -109,10 +109,11 @@
 </header>
 <main>
   <div class="filters" id="filters">
-    <label class="q">Search employer, company, place or job title
+    <label class="q">Search employers, places or job titles
       <input id="f-q" type="search" placeholder="e.g. customer service, Amazon, Memphis">
     </label>
     <label>Sector <select id="f-sector"></select></label>
+    <label id="l-sub">Subsector <select id="f-sub" disabled></select></label>
     <label>Type of site <select id="f-site"></select></label>
     <label>State <select id="f-state"></select></label>
     <label class="m">From <input id="f-from" type="date"></label>
@@ -238,7 +239,7 @@
   let SUBS = {}, SUBPARENT = {};   // sector -> subsectors; subsector -> sector
   const isSub = (x) => !!SUBPARENT[x];
   let N = [], T = [], META = {}, ALLMONTHS = [], shown = 50, COVERED = 0;
-  const DEFAULTS = { q: "", sector: "", site: "", state: "", company: "", role: "", from: "", to: "", metric: "j" };
+  const DEFAULTS = { q: "", sector: "", sub: "", site: "", state: "", company: "", role: "", from: "", to: "", metric: "j" };
   const S = Object.assign({}, DEFAULTS);
 
   function readHash() {
@@ -248,6 +249,9 @@
     if (/^\d{4}-\d{2}$/.test(S.from)) S.from += "-01";
     if (/^\d{4}-\d{2}$/.test(S.to)) S.to = monthEnd(S.to);
     if (!isDay(S.from)) S.from = ""; if (!isDay(S.to)) S.to = "";
+    // a subsector in the sector slot (older links), or one that doesn't belong to the sector
+    if (isSub(S.sector)) { S.sub = S.sector; S.sector = SUBPARENT[S.sub]; }
+    if (S.sub && SUBPARENT[S.sub] !== S.sector) S.sub = "";
   }
   function writeHash() {
     const p = new URLSearchParams();
@@ -257,7 +261,8 @@
 
   function matches(n, opts) {
     opts = opts || {};
-    if (S.sector && !opts.noSector && !(isSub(S.sector) ? n._subs : n._sectors).includes(S.sector)) return false;
+    if (S.sector && !n._sectors.includes(S.sector)) return false;
+    if (S.sub && !opts.noSub && !n._subs.includes(S.sub)) return false;
     if (S.site && n.site !== S.site) return false;
     if (S.state && n.state !== S.state) return false;
     if (S.company && n.parent !== S.company) return false;
@@ -476,10 +481,10 @@
 
   function chips() {
     const box = $("chips"); box.textContent = "";
-    const names = { q: "Search", sector: isSub(S.sector) ? "Subsector" : "Sector", site: "Site", state: "State", company: "Company", role: "Role", from: "From", to: "To" };
+    const names = { q: "Search", sector: "Sector", sub: "Subsector", site: "Site", state: "State", company: "Company", role: "Role", from: "From", to: "To" };
     for (const k of Object.keys(names)) if (S[k]) {
       const c = el("span", "chip", `${names[k]}: ${k === "from" || k === "to" ? dayLabel(S[k]) : S[k]}  ✕`);
-      c.title = "Remove this filter"; c.onclick = () => { S[k] = ""; syncInputs(); update(); };
+      c.title = "Remove this filter"; c.onclick = () => { S[k] = ""; if (k === "sector") S.sub = ""; syncInputs(); update(); };
       box.appendChild(c);
     }
   }
@@ -495,18 +500,21 @@
     for (const n of rows) {
       const v = value(n);
       if (!S.sector || !Object.keys(SUBS).length) for (const x of n._sectors) add(sec, x, v);
-      else if (!isSub(S.sector)) for (const x of n._subs) if (SUBPARENT[x] === S.sector) add(sec, x, v);
+      else if (!S.sub) for (const x of n._subs) if (SUBPARENT[x] === S.sector) add(sec, x, v);
       if (n.site && n.site !== "unknown") add(site, n.site, v);
       add(comp, n.parent, v); add(st, n.state, v);
     }
-    const top = S.sector ? (isSub(S.sector) ? SUBPARENT[S.sector] : S.sector) : "";
-    if (isSub(S.sector)) {   // a subsector picked: still show its siblings, for comparison
-      for (const n of N) if (n._subs.length && n._sectors.includes(top) && matches(n, { noSector: true }))
+    const top = S.sector;
+    if (S.sub) {   // a subsector picked: still show its siblings, for comparison
+      for (const n of N) if (n._subs.length && matches(n, { noSub: true }))
         for (const x of n._subs) if (SUBPARENT[x] === top) add(sec, x, value(n));
     }
     $("sec-title").textContent = top && Object.keys(SUBS).length ? "Subsectors of " + top : "By sector";
-    $("sec-sub").textContent = !top ? "Click a bar to filter and see its subsectors." : isSub(S.sector) ? `Showing all of ${top}'s subsectors for comparison. Click another to switch, or the highlighted one to go back to all of ${top}.` : `Click a bar to narrow down. Notices with no subsector aren't shown here. Pick "All sectors" to go back.`;
-    bars("b-sector", sec, (k) => { S.sector = S.sector === k ? (isSub(k) ? SUBPARENT[k] : "") : k; shown = 50; syncInputs(); update(); }, S.sector, 19);
+    $("sec-sub").textContent = !top ? "Click a bar to filter and see its subsectors." : S.sub ? `Showing all of ${top}'s subsectors for comparison. Click another to switch, or the highlighted one to go back to all of ${top}.` : `Click a bar, or use the Subsector box, to narrow down. Notices with no subsector aren't shown here.`;
+    bars("b-sector", sec, (k) => {
+      if (isSub(k)) S.sub = S.sub === k ? "" : k; else { S.sector = S.sector === k ? "" : k; S.sub = ""; }
+      shown = 50; syncInputs(); update();
+    }, S.sub || S.sector, 19);
     bars("b-site", site, toggle("site"), S.site, 12);
     bars("b-company", comp, toggle("company"), S.company, 15);
     bars("b-state", st, toggle("state"), S.state, 15);
@@ -520,7 +528,10 @@
   }
 
   function syncInputs() {
-    $("f-q").value = S.q; $("f-sector").value = S.sector; $("f-site").value = S.site; $("f-state").value = S.state;
+    const has = Object.keys(SUBS).length;
+    fillSelect("f-sub", !has ? "Not available yet" : S.sector ? `All of ${S.sector}` : "Pick a sector first", SUBS[S.sector] || []);
+    $("f-sub").disabled = !S.sector || !has;
+    $("f-q").value = S.q; $("f-sector").value = S.sector; $("f-sub").value = S.sub; $("f-site").value = S.site; $("f-state").value = S.state;
     $("f-from").value = S.from; $("f-to").value = S.to;
     $("m-j").classList.toggle("on", S.metric === "j"); $("m-n").classList.toggle("on", S.metric !== "j");
   }
@@ -566,11 +577,7 @@
     wireInfo();
     SUBS = META.subsectors || {}; SUBPARENT = {};
     for (const [k, v] of Object.entries(SUBS)) for (const x of v) SUBPARENT[x] = k;
-    const fs = $("f-sector"); fs.textContent = ""; fs.appendChild(el("option", null, "All sectors")).value = "";
-    for (const k of [...(META.sectors || [])].sort()) {
-      const o = el("option", null, k); o.value = k; fs.appendChild(o);
-      for (const x of SUBS[k] || []) { const so = el("option", null, "\u00a0\u00a0\u00a0\u2013 " + x); so.value = x; fs.appendChild(so); }
-    }
+    fillSelect("f-sector", "All sectors", [...(META.sectors || [])].sort());
     fillSelect("f-site", "All sites", (META.sites || []).filter(s => s !== "unknown"));
     fillSelect("f-state", "All states", [...new Set(N.map(n => n.state))].filter(Boolean).sort());
     const about = $("about"), notes = [
@@ -590,7 +597,8 @@
     }
     readHash(); syncInputs();
     let deb; $("f-q").oninput = (e) => { clearTimeout(deb); deb = setTimeout(() => { S.q = e.target.value.trim(); shown = 50; update(); }, 200); };
-    for (const k of ["sector", "site", "state", "from", "to"]) $("f-" + k).onchange = (e) => { S[k] = e.target.value; shown = 50; update(); };
+    for (const k of ["sector", "sub", "site", "state", "from", "to"]) $("f-" + k).onchange = (e) => {
+      S[k] = e.target.value; if (k === "sector") S.sub = ""; shown = 50; syncInputs(); update(); };
     $("m-j").onclick = () => { S.metric = "j"; syncInputs(); update(); };
     $("m-n").onclick = () => { S.metric = "n"; syncInputs(); update(); };
     $("reset").onclick = () => { Object.assign(S, DEFAULTS); shown = 50; syncInputs(); update(); };
