@@ -1,0 +1,665 @@
+{
+ "corrected": 48,
+ "correction_rows": 2,
+ "generated": "2026-12-26T13:05+00:00",
+ "since": "2023-01-01",
+ "notices": 16759,
+ "tagged": 16758,
+ "newest_first_seen": "2026-12-22",
+ "letters": {
+  "states": [
+   "OH",
+   "KY"
+  ],
+  "found": 129,
+  "with_titles": 73
+ },
+ "coverage": [
+  {
+   "state": "AL",
+   "source": "Big Local News national file (GitHub, updated up to 3x daily)",
+   "rows": 1070,
+   "latest_notice_date": "2026-12-08",
+   "latest_first_seen": "2026-12-10",
+   "status": "OK"
+  },
+  {
+   "state": "AK",
+   "source": "Big Local News national file (GitHub, updated up to 3x daily)",
+   "rows": 66,
+   "latest_notice_date": "2026-07-06",
+   "latest_first_seen": "2026-07-08",
+   "status": "OK"
+  },
+  {
+   "state": "AZ",
+   "source": "Big Local News national file (GitHub, updated up to 3x daily)",
+   "rows": 975,
+   "latest_notice_date": "2026-12-18",
+   "latest_first_seen": "2026-12-21",
+   "status": "OK"
+  },
+  {
+   "state": "AR",
+   "source": "",
+   "rows": 0,
+   "latest_notice_date": "",
+   "latest_first_seen": "",
+   "status": "NOT COVERED: state publishes nothing online"
+  },
+  {
+   "state": "CA",
+   "source": "Big Local News national file (GitHub, updated up to 3x daily)",
+   "rows": 17236,
+   "latest_notice_date": "2026-12-16",
+   "latest_first_seen": "2026-12-21",
+   "status": "OK"
+  },
+  {
+   "state": "CO",
+   "source": "Big Local News national file (GitHub, updated up to 3x daily)",
+   "rows": 883,
+   "latest_notice_date": "2026-12-08",
+   "latest_first_seen": "2026-12-10",
+   "status": "OK"
+  },
+  {
+   "state": "CT",
+   "source": "Big Local News national file (GitHub, updated up to 3x daily)",
+   "rows": 632,
+   "latest_notice_date": "2026-12-07",
+   "latest_first_seen": "2026-12-08",
+   "status": "OK"
+  },
+  {
+   "state": "DE",
+   "source": "Big Local News national file (GitHub, updated up to 3x daily)",
+   "rows": 107,
+   "latest_notice_date": "2026-11-12",
+   "latest_first_seen": "2026-11-20",
+   "status": "OK"
+  },
+  {
+   "state": "DC",
+   "source": "Big Local News national file (GitHub, updated up to 3x daily)",
+   "rows": 168,
+   "latest_notice_date": "2026-11-10",
+   "latest_first_seen": "2026-11-23",
+   "status": "OK"
+  },
+  {
+   "state": "FL",
+   "source": "Big Local News national file (GitHub, updated up to 3x daily)",
+   "rows": 3044,
+   "latest_notice_date": "2026-08-13",
+   "latest_first_seen": "2026-08-17",
+   "status": "STALE: nothing new for 131 days (usually one every 1)"
+  },
+  {
+   "state": "GA",
+   "source": "Big Local News national file (GitHub, updated up to 3x daily)",
+   "rows": 4709,
+   "latest_notice_date": "",
+   "latest_first_seen": "2026-09-17",
+   "status": "STALE: nothing new for 100 days (usually one every 4) (notice dates blank in source)"
+  },
+  {
+   "state": "HI",
+   "source": "Big Local News national file (GitHub, updated up to 3x daily)",
+   "rows": 487,
+   "latest_notice_date": "2026-12-08",
+   "latest_first_seen": "2026-12-16",
+   "status": "OK"
+  },
+  {
+   "state": "ID",
+   "source": "Big Local News national file (GitHub, updated up to 3x daily)",
+   "rows": 222,
+   "latest_notice_date": "2026-12-08",
+   "latest_first_seen": "2026-12-10",
+   "status": "OK"
+  },
+  {
+   "state": "IL",
+   "source": "Big Local News national file (GitHub, updated up to 3x daily)",
+   "rows": 5976,
+   "latest_notice_date": "2026-12-16",
+   "latest_first_seen": "2026-12-21",
+   "status": "OK"
+  },
+  {
+   "state": "IN",
+   "source": "Big Local News national file (GitHub, updated up to 3x daily)",
+   "rows": 1113,
+   "latest_notice_date": "2026-11-12",
+   "latest_first_seen": "2026-11-15",
+   "status": "QUIET: nothing new for 41 days (usually one every 10)"
+  },
+  {
+   "state": "IA",
+   "source": "Big Local News national file (GitHub, updated up to 3x daily)",
+   "rows": 995,
+   "latest_notice_date": "2026-12-03",
+   "latest_first_seen": "2026-12-08",
+   "status": "OK"
+  },
+  {
+   "state": "KS",
+   "source": "Big Local News national file (GitHub, updated up to 3x daily)",
+   "rows": 2206,
+   "latest_notice_date": "2026-12-01",
+   "latest_first_seen": "2026-12-08",
+   "status": "OK"
+  },
+  {
+   "state": "KY",
+   "source": "Big Local News national file (GitHub, updated up to 3x daily)",
+   "rows": 1848,
+   "latest_notice_date": "2026-12-21",
+   "latest_first_seen": "2026-12-10",
+   "status": "OK"
+  },
+  {
+   "state": "LA",
+   "source": "Big Local News national file (GitHub, updated up to 3x daily)",
+   "rows": 643,
+   "latest_notice_date": "2026-11-10",
+   "latest_first_seen": "2026-11-20",
+   "status": "QUIET: nothing new for 36 days (usually one every 14)"
+  },
+  {
+   "state": "ME",
+   "source": "Big Local News national file (GitHub, updated up to 3x daily)",
+   "rows": 588,
+   "latest_notice_date": "2026-10-12",
+   "latest_first_seen": "2026-10-16",
+   "status": "OK"
+  },
+  {
+   "state": "MD",
+   "source": "Big Local News national file (GitHub, updated up to 3x daily)",
+   "rows": 1442,
+   "latest_notice_date": "2026-12-03",
+   "latest_first_seen": "2026-12-08",
+   "status": "OK"
+  },
+  {
+   "state": "MA",
+   "source": "Big Local News national file (GitHub, updated up to 3x daily)",
+   "rows": 401,
+   "latest_notice_date": "2026-12-16",
+   "latest_first_seen": "2026-12-21",
+   "status": "OK"
+  },
+  {
+   "state": "MI",
+   "source": "Big Local News national file (GitHub, updated up to 3x daily)",
+   "rows": 1440,
+   "latest_notice_date": "2025-09-30",
+   "latest_first_seen": "2026-11-06",
+   "status": "OK"
+  },
+  {
+   "state": "MN",
+   "source": "",
+   "rows": 0,
+   "latest_notice_date": "",
+   "latest_first_seen": "",
+   "status": "NOT COVERED: no collector for this state yet"
+  },
+  {
+   "state": "MS",
+   "source": "Big Local News national file (GitHub, updated up to 3x daily)",
+   "rows": 146,
+   "latest_notice_date": "2026-07-21",
+   "latest_first_seen": "2026-10-20",
+   "status": "STALE: nothing new for 67 days (usually one every 20)"
+  },
+  {
+   "state": "MO",
+   "source": "Big Local News national file (GitHub, updated up to 3x daily)",
+   "rows": 523,
+   "latest_notice_date": "2026-12-08",
+   "latest_first_seen": "2026-12-08",
+   "status": "OK"
+  },
+  {
+   "state": "MT",
+   "source": "Big Local News national file (GitHub, updated up to 3x daily)",
+   "rows": 45,
+   "latest_notice_date": "2026-11-05",
+   "latest_first_seen": "2026-11-30",
+   "status": "OK"
+  },
+  {
+   "state": "NE",
+   "source": "Big Local News national file (GitHub, updated up to 3x daily)",
+   "rows": 1005,
+   "latest_notice_date": "2026-12-04",
+   "latest_first_seen": "2026-12-16",
+   "status": "OK"
+  },
+  {
+   "state": "NV",
+   "source": "",
+   "rows": 0,
+   "latest_notice_date": "",
+   "latest_first_seen": "",
+   "status": "NOT COVERED: no collector for this state yet"
+  },
+  {
+   "state": "NH",
+   "source": "",
+   "rows": 0,
+   "latest_notice_date": "",
+   "latest_first_seen": "",
+   "status": "NOT COVERED: state publishes nothing online"
+  },
+  {
+   "state": "NJ",
+   "source": "Big Local News national file (GitHub, updated up to 3x daily)",
+   "rows": 2333,
+   "latest_notice_date": "",
+   "latest_first_seen": "2026-12-21",
+   "status": "OK (notice dates blank in source)"
+  },
+  {
+   "state": "NM",
+   "source": "Big Local News national file (GitHub, updated up to 3x daily)",
+   "rows": 113,
+   "latest_notice_date": "2026-04-27",
+   "latest_first_seen": "2026-05-14",
+   "status": "QUIET: nothing new for 226 days (usually one every 91)"
+  },
+  {
+   "state": "NY",
+   "source": "Big Local News national file (GitHub, updated up to 3x daily)",
+   "rows": 5445,
+   "latest_notice_date": "2026-12-03",
+   "latest_first_seen": "2026-12-21",
+   "status": "OK"
+  },
+  {
+   "state": "NC",
+   "source": "",
+   "rows": 0,
+   "latest_notice_date": "",
+   "latest_first_seen": "",
+   "status": "NOT COVERED: no collector for this state yet"
+  },
+  {
+   "state": "ND",
+   "source": "Big Local News national file (GitHub, updated up to 3x daily)",
+   "rows": 97,
+   "latest_notice_date": "2026-01-15",
+   "latest_first_seen": "2026-07-26",
+   "status": "OK"
+  },
+  {
+   "state": "OH",
+   "source": "Big Local News national file (GitHub, updated up to 3x daily)",
+   "rows": 1279,
+   "latest_notice_date": "2026-12-21",
+   "latest_first_seen": "2026-12-21",
+   "status": "OK"
+  },
+  {
+   "state": "OK",
+   "source": "Big Local News national file (GitHub, updated up to 3x daily)",
+   "rows": 926,
+   "latest_notice_date": "2026-12-01",
+   "latest_first_seen": "2026-12-08",
+   "status": "OK"
+  },
+  {
+   "state": "OR",
+   "source": "Big Local News national file (GitHub, updated up to 3x daily)",
+   "rows": 1352,
+   "latest_notice_date": "2026-12-08",
+   "latest_first_seen": "2026-12-22",
+   "status": "OK"
+  },
+  {
+   "state": "PA",
+   "source": "Big Local News national file (GitHub, updated up to 3x daily)",
+   "rows": 326,
+   "latest_notice_date": "",
+   "latest_first_seen": "2026-12-21",
+   "status": "OK (notice dates blank in source)"
+  },
+  {
+   "state": "RI",
+   "source": "Big Local News national file (GitHub, updated up to 3x daily)",
+   "rows": 255,
+   "latest_notice_date": "2026-06-26",
+   "latest_first_seen": "2026-12-01",
+   "status": "OK"
+  },
+  {
+   "state": "SC",
+   "source": "Big Local News national file (GitHub, updated up to 3x daily)",
+   "rows": 642,
+   "latest_notice_date": "2026-12-22",
+   "latest_first_seen": "2026-12-16",
+   "status": "OK"
+  },
+  {
+   "state": "SD",
+   "source": "Big Local News national file (GitHub, updated up to 3x daily)",
+   "rows": 79,
+   "latest_notice_date": "2026-08-10",
+   "latest_first_seen": "2026-08-17",
+   "status": "QUIET: nothing new for 131 days (usually one every 61)"
+  },
+  {
+   "state": "TN",
+   "source": "Big Local News national file (GitHub, updated up to 3x daily)",
+   "rows": 1126,
+   "latest_notice_date": "2026-12-18",
+   "latest_first_seen": "2026-12-21",
+   "status": "OK"
+  },
+  {
+   "state": "TX",
+   "source": "Big Local News national file (GitHub, updated up to 3x daily)",
+   "rows": 7433,
+   "latest_notice_date": "2026-12-11",
+   "latest_first_seen": "2026-12-21",
+   "status": "OK"
+  },
+  {
+   "state": "UT",
+   "source": "Big Local News national file (GitHub, updated up to 3x daily)",
+   "rows": 282,
+   "latest_notice_date": "2026-10-30",
+   "latest_first_seen": "2026-09-29",
+   "status": "QUIET: nothing new for 57 days (usually one every 20)"
+  },
+  {
+   "state": "VT",
+   "source": "Big Local News national file (GitHub, updated up to 3x daily)",
+   "rows": 344,
+   "latest_notice_date": "2026-10-20",
+   "latest_first_seen": "2026-10-21",
+   "status": "OK"
+  },
+  {
+   "state": "VA",
+   "source": "Big Local News national file (GitHub, updated up to 3x daily)",
+   "rows": 1728,
+   "latest_notice_date": "2026-12-15",
+   "latest_first_seen": "2026-12-22",
+   "status": "OK"
+  },
+  {
+   "state": "WA",
+   "source": "Big Local News national file (GitHub, updated up to 3x daily)",
+   "rows": 1521,
+   "latest_notice_date": "2026-12-20",
+   "latest_first_seen": "2026-12-21",
+   "status": "OK"
+  },
+  {
+   "state": "WV",
+   "source": "",
+   "rows": 0,
+   "latest_notice_date": "",
+   "latest_first_seen": "",
+   "status": "NOT COVERED: state publishes nothing online"
+  },
+  {
+   "state": "WI",
+   "source": "Big Local News national file (GitHub, updated up to 3x daily)",
+   "rows": 966,
+   "latest_notice_date": "2026-12-21",
+   "latest_first_seen": "2026-12-21",
+   "status": "OK"
+  },
+  {
+   "state": "WY",
+   "source": "",
+   "rows": 0,
+   "latest_notice_date": "",
+   "latest_first_seen": "",
+   "status": "NOT COVERED: state publishes nothing online"
+  }
+ ],
+ "sectors": [
+  "trucking",
+  "warehousing & logistics",
+  "parcel & delivery",
+  "rail",
+  "maritime & ports",
+  "aviation & air cargo",
+  "passenger transport",
+  "automotive",
+  "manufacturing",
+  "retail",
+  "hospitality & food service",
+  "healthcare",
+  "technology",
+  "finance & insurance",
+  "media & telecom",
+  "energy & utilities",
+  "construction & real estate",
+  "education & government",
+  "professional services"
+ ],
+ "subsectors": {
+  "trucking": [
+   "truckload & LTL carriers",
+   "freight brokerage",
+   "tank & bulk hauling"
+  ],
+  "warehousing & logistics": [
+   "3PL & contract logistics",
+   "wholesale distributors",
+   "e-commerce fulfilment",
+   "cold storage",
+   "freight forwarding"
+  ],
+  "parcel & delivery": [
+   "parcel carriers & postal",
+   "last-mile & courier",
+   "food & grocery delivery apps"
+  ],
+  "rail": [
+   "freight rail",
+   "passenger rail"
+  ],
+  "maritime & ports": [
+   "ports & terminals",
+   "shipping lines"
+  ],
+  "aviation & air cargo": [
+   "airlines",
+   "airports & ground handling",
+   "air cargo"
+  ],
+  "passenger transport": [
+   "transit & buses",
+   "school buses",
+   "medical transport",
+   "rideshare & taxi"
+  ],
+  "automotive": [
+   "vehicle makers",
+   "parts suppliers",
+   "EVs & batteries",
+   "dealers",
+   "repair & aftermarket"
+  ],
+  "manufacturing": [
+   "food & beverage",
+   "pharma & biotech",
+   "medical devices",
+   "semiconductors & electronics",
+   "aerospace & defence",
+   "chemicals & plastics",
+   "metals & steel",
+   "machinery & equipment",
+   "packaging & paper",
+   "textiles & apparel",
+   "building materials",
+   "furniture & wood"
+  ],
+  "retail": [
+   "grocery",
+   "department & discount stores",
+   "apparel & fashion",
+   "home & DIY",
+   "pharmacies & drugstores",
+   "e-commerce",
+   "convenience & fuel",
+   "specialty stores"
+  ],
+  "hospitality & food service": [
+   "restaurants",
+   "hotels",
+   "casinos & gaming",
+   "entertainment & leisure venues",
+   "catering & contract food"
+  ],
+  "healthcare": [
+   "hospitals & health systems",
+   "physician & outpatient",
+   "nursing & long-term care",
+   "home health",
+   "labs & diagnostics",
+   "health insurers"
+  ],
+  "technology": [
+   "software",
+   "IT services",
+   "internet & platforms",
+   "computers & devices",
+   "cybersecurity"
+  ],
+  "finance & insurance": [
+   "banks",
+   "mortgage & lending",
+   "insurance",
+   "payments & fintech",
+   "investment & asset management"
+  ],
+  "media & telecom": [
+   "news & publishing",
+   "TV, film & entertainment",
+   "telecom & cable",
+   "marketing & advertising"
+  ],
+  "energy & utilities": [
+   "electric & gas utilities",
+   "oil & gas",
+   "renewables",
+   "mining",
+   "water",
+   "waste & recycling"
+  ],
+  "construction & real estate": [
+   "contractors & builders",
+   "engineering & infrastructure",
+   "homebuilders",
+   "property management & real estate",
+   "facilities services"
+  ],
+  "education & government": [
+   "K-12",
+   "higher education",
+   "federal government",
+   "state & local government",
+   "non-profits"
+  ],
+  "professional services": [
+   "call centres & outsourcing",
+   "staffing",
+   "consulting",
+   "government contractors",
+   "legal",
+   "accounting",
+   "security services",
+   "cleaning & janitorial"
+  ]
+ },
+ "state_pages": {
+  "AK": "https://jobs.alaska.gov/RR/WARN_notices.htm",
+  "AL": "https://www.madeinalabama.com/warn-list/",
+  "AZ": "https://www.azjobconnection.gov/search/warn_lookups",
+  "CA": "https://edd.ca.gov/en/Jobs_and_Training/Layoff_Services_WARN",
+  "CO": "https://cdle.colorado.gov/employers/layoff-separations/layoff-warn-list",
+  "CT": "https://dolpublicdocumentlibrary.ct.gov/CsblrCategory?prefix=%2Frapid_response%2Fwarn_documents",
+  "DC": "https://does.dc.gov/page/industry-closings-and-layoffs-warn-notifications",
+  "DE": "https://joblink.delaware.gov/search/warn_lookups",
+  "FL": "https://floridajobs.org/office-directory/division-of-workforce-services/workforce-programs/reemployment-and-emergency-assistance-coordination-team-react/warn-notices",
+  "GA": "https://www.dol.state.ga.us/public/es/warn/searchwarns/list",
+  "HI": "https://labor.hawaii.gov/wdc/real-time-warn-updates/",
+  "IA": "https://workforce.iowa.gov/employers/business-resources/warn",
+  "ID": "https://www.labor.idaho.gov/businesss/layoff-assistance/",
+  "IL": "https://www2.illinois.gov/dceo/WorkforceDevelopment/warn/Pages/default.aspx",
+  "IN": "https://www.in.gov/dwd/warn-notices/current-warn-notices/",
+  "KS": "https://www.kansasworks.com/search/warn_lookups",
+  "KY": "https://kcc.ky.gov/employer/Pages/Business-Downsizing-Assistance---WARN.aspx",
+  "LA": "https://www.laworks.net/Downloads/Downloads_WFD.asp",
+  "MA": "https://www.mass.gov/info-details/worker-adjustment-and-retraining-notification-act-warn-layoff-and-closure-updates",
+  "MD": "https://www.dllr.state.md.us/employment/warn.shtml",
+  "ME": "https://joblink.maine.gov/search/warn_lookups",
+  "MI": "https://www.michigan.gov/leo/bureaus-agencies/wd/data-public-notices/warn-notices",
+  "MO": "https://jobs.mo.gov/warn/",
+  "MS": "https://mdes.ms.gov/information-center/warn-information/",
+  "MT": "https://wsd.dli.mt.gov/wioa/related-links/warn-notice-page",
+  "ND": "https://www.jobsnd.com/documents",
+  "NE": "https://dol.nebraska.gov/ReemploymentServices/LayoffServices/LayoffsAndDownsizingWARN",
+  "NJ": "https://www.nj.gov/labor/employer-services/warn/",
+  "NM": "https://www.dws.state.nm.us/Rapid-Response",
+  "NY": "https://dol.ny.gov/warn-notices",
+  "OH": "https://jfs.ohio.gov/warn/index.stm",
+  "OK": "https://www.employoklahoma.gov/Participants/s/warnnotices",
+  "OR": "https://ccwd.hecc.oregon.gov/Layoff/WARN",
+  "PA": "https://www.pa.gov/agencies/dli/programs-services/workforce-development-home/warn-requirements/warn-notices",
+  "RI": "https://dlt.ri.gov/employers/worker-adjustment-and-retraining-notification-warn",
+  "SC": "https://scworks.org/employer/employer-programs/at-risk-of-closing/layoff-notification-reports",
+  "SD": "https://dlr.sd.gov/workforce_services/businesses/warn_notices.aspx",
+  "TN": "https://www.tn.gov/workforce/general-resources/major-publications0/major-publications-redirect/reports.html",
+  "TX": "https://www.twc.texas.gov/data-reports/warn-notice",
+  "UT": "https://jobs.utah.gov/employer/business/warnnotices.html",
+  "VA": "https://www.vec.virginia.gov/warn-notices",
+  "VT": "https://www.vermontjoblink.com/search/warn_lookups",
+  "WA": "https://esd.wa.gov/about-employees/WARN",
+  "WI": "https://dwd.wisconsin.gov/dislocatedworker/warn/"
+ },
+ "sites": [
+  "contact centre",
+  "warehouse / distribution centre",
+  "transport depot / terminal",
+  "manufacturing plant",
+  "store / branch",
+  "restaurant / hotel / venue",
+  "hospital / clinic / care",
+  "office / headquarters",
+  "school / campus",
+  "remote / multiple sites",
+  "unknown"
+ ],
+ "roles": [
+  "customer service",
+  "sales",
+  "retail & store staff",
+  "food service & hospitality",
+  "warehouse & logistics",
+  "drivers & transport",
+  "production & manufacturing",
+  "maintenance & trades",
+  "healthcare & care",
+  "technology & engineering",
+  "office & administration",
+  "finance & accounting",
+  "hr & recruiting",
+  "management",
+  "education",
+  "security & cleaning",
+  "other"
+ ],
+ "model": "gpt-5.4-mini",
+ "possible_duplicates": 242,
+ "problems": []
+}
