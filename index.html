@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WARN layoff tracker (proof of concept)</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#13293d">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+IDxyZWN0IHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgcng9IjE0IiBmaWxsPSIjMTMyOTNkIi8+IDxyZWN0IHg9IjExIiB5PSIxOCIgd2lkdGg9IjEwIiBoZWlnaHQ9IjM0IiByeD0iMi41IiBmaWxsPSIjZmZmZmZmIi8+IDxyZWN0IHg9IjI3IiB5PSIyOSIgd2lkdGg9IjEwIiBoZWlnaHQ9IjIzIiByeD0iMi41IiBmaWxsPSIjZmZmZmZmIiBvcGFjaXR5PSIwLjg1Ii8+IDxyZWN0IHg9IjQzIiB5PSI0MCIgd2lkdGg9IjEwIiBoZWlnaHQ9IjEyIiByeD0iMi41IiBmaWxsPSIjZmZmZmZmIiBvcGFjaXR5PSIwLjciLz4gPGNpcmNsZSBjeD0iNDkiIGN5PSIxNyIgcj0iOCIgZmlsbD0iI2U1NDg0ZCIgc3Ryb2tlPSIjMTMyOTNkIiBzdHJva2Utd2lkdGg9IjMiLz4gPC9zdmc+">
+<link rel="apple-touch-icon" href="data:image/png;base64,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">
+<style>
+  :root {
+    --ink: #1b2430; --muted: #5d6b7a; --line: #e3e8ee; --bg: #f6f8fa; --card: #ffffff;
+    --accent: #1f5f8b; --accent-soft: #d6e6f2; --good: #2f7d4f; --bad: #b42318; --warn: #8a4b00; --warn-bg: #fff4d6;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-size: 15px; line-height: 1.45; }
+  .poc { background: #fdf1d6; color: #5c3d00; border-bottom: 1px solid #ecd59a; padding: 9px 24px; text-align: center; font-size: 13.5px; }
+  .poc strong { font-weight: 650; margin-right: 6px; }
+  .poc strong::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #d97706; margin-right: 7px; vertical-align: 1px; }
+  header { background: #13293d; color: #fff; padding: 18px 24px 14px; }
+  header h1 { margin: 0 0 4px; font-size: 22px; font-weight: 650; letter-spacing: -0.01em; }
+  header p { margin: 0; color: #c9d6e3; font-size: 13.5px; }
+  main { max-width: 1240px; margin: 0 auto; padding: 16px; }
+  .filters { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 10px 0 12px;
+             display: flex; flex-wrap: wrap; gap: 8px; align-items: end; }
+  .filters > label { flex: 1 1 150px; min-width: 0; display: flex; flex-direction: column; font-size: 12px; color: var(--muted); gap: 3px; }
+  .filters > label.q { flex: 2.2 1 240px; }
+  .filters > label.m { flex: 0 1 150px; }
+  .filters input, .filters select { font: inherit; font-size: 14px; padding: 7px 9px; border: 1px solid #cfd8e1;
+             border-radius: 6px; background: #fff; color: var(--ink); min-width: 0; width: 100%; }
+  .seg { display: inline-flex; border: 1px solid #cfd8e1; border-radius: 6px; overflow: hidden; background: #fff; }
+  .seg button { font: inherit; font-size: 13.5px; border: 0; background: transparent; padding: 7px 11px; cursor: pointer; color: var(--muted); }
+  .seg button.on { background: var(--accent); color: #fff; }
+  .btn { font: inherit; font-size: 13.5px; border: 1px solid #cfd8e1; background: #fff; border-radius: 6px; padding: 7px 11px; cursor: pointer; color: var(--ink); white-space: nowrap; }
+  .btn:hover { border-color: var(--accent); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; min-height: 4px; }
+  .chip { background: var(--accent-soft); color: #123; border-radius: 999px; padding: 3px 10px; font-size: 12.5px; cursor: pointer; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 12px; }
+  .kpi, .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+  .kpi { padding: 12px 14px; }
+  .kpi .v { font-size: 26px; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .kpi .l { font-size: 12.5px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+  .kpi .d { font-size: 12.5px; margin-top: 2px; }
+  .kpi .flag { font-size: 12px; margin-top: 6px; color: var(--warn); background: var(--warn-bg); border-radius: 6px; padding: 4px 7px; }
+  .up { color: var(--bad); } .down { color: var(--good); }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+  .card { padding: 14px 16px; min-width: 0; }
+  .card h2 { font-size: 15px; margin: 0 0 2px; font-weight: 650; display: flex; align-items: center; gap: 8px; }
+  .card .sub { font-size: 12.5px; color: var(--muted); margin: 0 0 10px; }
+  .wide { grid-column: 1 / -1; }
+  .info { font: inherit; font-size: 11px; font-weight: 700; line-height: 1; width: 18px; height: 18px; border-radius: 50%;
+          border: 1px solid #9fb0c0; background: #fff; color: var(--accent); cursor: pointer; padding: 0; flex: none; }
+  .info[aria-expanded="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .infobox { display: none; font-size: 12.5px; color: var(--ink); background: #f1f6fa; border: 1px solid #d7e3ec;
+             border-radius: 8px; padding: 8px 10px; margin: 6px 0 8px; font-weight: 400; }
+  .infobox.open { display: block; }
+  .kpi { position: relative; }
+  .kpi .infobox { position: absolute; top: 34px; left: 8px; width: 340px; max-width: calc(100vw - 40px); z-index: 20;
+                  box-shadow: 0 8px 24px rgba(19, 41, 61, 0.18); margin: 0; }
+  .kpi:nth-child(4) .infobox, .kpi:nth-child(3) .infobox { left: auto; right: 8px; }
+  @media (max-width: 900px) { .kpi:nth-child(odd) .infobox { left: 8px; right: auto; } .kpi:nth-child(even) .infobox { left: auto; right: 8px; } }
+  .infobox p { margin: 0 0 5px; } .infobox p:last-child { margin: 0; }
+  .infobox b { font-weight: 600; }
+  .bars .row { display: grid; grid-template-columns: minmax(90px, 38%) 1fr auto; gap: 8px; align-items: center;
+               padding: 3px 4px; border-radius: 5px; cursor: pointer; font-size: 13.5px; }
+  .bars .row:hover { background: #f1f5f9; }
+  .bars .row.sel { background: var(--accent-soft); }
+  .bars .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bars .track { height: 12px; background: #eef2f6; border-radius: 3px; overflow: hidden; }
+  .bars .fill { height: 100%; background: var(--accent); border-radius: 3px; }
+  .bars .num { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 12.5px; min-width: 48px; text-align: right; }
+  .timeline { position: relative; }
+  .timeline svg { display: block; width: 100%; }
+  .tip { position: absolute; pointer-events: none; background: #13293d; color: #fff; font-size: 12.5px; padding: 6px 8px;
+         border-radius: 6px; white-space: nowrap; transform: translate(-50%, -110%); display: none; z-index: 2; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th { text-align: left; font-weight: 600; color: var(--muted); font-size: 12px; border-bottom: 1px solid var(--line); padding: 6px 8px; }
+  td { border-bottom: 1px solid var(--line); padding: 7px 8px; vertical-align: top; }
+  td.n { text-align: right; font-variant-numeric: tabular-nums; }
+  td .small, .small { color: var(--muted); font-size: 12px; }
+  a.emp { color: inherit; font-weight: 600; text-decoration: underline; text-decoration-color: #9fb6c9; text-underline-offset: 2px; }
+  a.emp:hover { text-decoration-color: currentColor; }
+  .fixed { display: block; font-size: 11.5px; color: #1d6b3a; margin-bottom: 2px; }
+  a.srclink { display: block; width: fit-content; margin-top: 2px; color: #1f5f8b; }
+  a.srclink.nolink { color: #5d6b7a; }
+  .dupe { color: var(--warn); font-size: 12px; }
+  .tablewrap { overflow-x: auto; }
+  .tag { display: inline-block; background: #eef2f6; border-radius: 4px; padding: 0 6px; font-size: 12px; margin: 1px 2px 1px 0; }
+  .note { font-size: 12.5px; color: var(--muted); }
+  details summary { cursor: pointer; font-weight: 600; }
+  .empty { color: var(--muted); font-size: 13.5px; padding: 8px 0; }
+  .loading { padding: 40px; text-align: center; color: var(--muted); }
+  a { color: var(--accent); }
+  @media (max-width: 900px) {
+    .filters { position: static; }
+    .kpis { grid-template-columns: 1fr 1fr; }
+    .grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="poc" role="note">
+  <strong>Proof of concept, not for publication.</strong><span>Figures are unverified and partly AI-generated: check every piece of information against the original state notice before using or publishing it.</span>
+</div>
+<header>
+  <h1>WARN layoff tracker</h1>
+  <p id="hdr">US layoff and closure notices filed under the WARN Act, from 2023. Loading…</p>
+</header>
+<main>
+  <div class="filters" id="filters">
+    <label class="q">Search employers, places or job titles
+      <input id="f-q" type="search" placeholder="e.g. customer service, Amazon, Memphis">
+    </label>
+    <label>Sector <select id="f-sector"></select></label>
+    <label id="l-sub">Subsector <select id="f-sub" disabled></select></label>
+    <label>Type of site <select id="f-site"></select></label>
+    <label>State <select id="f-state"></select></label>
+    <label class="m">From <input id="f-from" type="date"></label>
+    <label class="m">To <input id="f-to" type="date"></label>
+    <div style="display:flex;gap:6px;align-items:end">
+      <div class="seg" role="group" aria-label="Measure"><button id="m-j" class="on">Jobs</button><button id="m-n">Notices</button></div>
+      <button class="btn" id="reset">Reset</button>
+    </div>
+  </div>
+  <div class="chips" id="chips"></div>
+
+  <div id="app"><div class="loading">Loading the data…</div></div>
+</main>
+
+<template id="tpl">
+  <div class="kpis">
+    <div class="kpi"><div class="l">Jobs affected <button class="info" data-info="i-jobs" aria-expanded="false" aria-label="About this figure">i</button></div>
+      <div class="infobox" id="i-jobs"></div>
+      <div class="v" id="k-j">–</div><div class="d" id="k-jd"></div><div class="flag" id="k-jflag" hidden></div></div>
+    <div class="kpi"><div class="l">Companies <button class="info" data-info="i-comp" aria-expanded="false" aria-label="About this figure">i</button></div>
+      <div class="infobox" id="i-comp"></div>
+      <div class="v" id="k-c">–</div><div class="d" id="k-cd"></div></div>
+    <div class="kpi"><div class="l">Notices <button class="info" data-info="i-notices" aria-expanded="false" aria-label="About this figure">i</button></div>
+      <div class="infobox" id="i-notices"></div>
+      <div class="v" id="k-n">–</div><div class="d" id="k-nd"></div></div>
+    <div class="kpi"><div class="l">States <button class="info" data-info="i-states" aria-expanded="false" aria-label="About this figure">i</button></div>
+      <div class="infobox" id="i-states"></div>
+      <div class="v" id="k-s">–</div><div class="d note">with matching notices</div></div>
+  </div>
+  <div class="grid">
+    <div class="card wide">
+      <h2><span id="t-title">By month</span> <button class="info" data-info="i-time" aria-expanded="false" aria-label="About this chart">i</button></h2>
+      <div class="infobox" id="i-time"></div>
+      <p class="sub">Shaded: the period you picked. Dashed line: the same month a year earlier. Point at a bar for details.</p>
+      <div class="timeline" id="timeline"><div class="tip" id="tip"></div></div>
+    </div>
+    <div class="card"><h2><span id="sec-title">By sector</span> <button class="info" data-info="i-sector" aria-expanded="false" aria-label="About this chart">i</button></h2>
+      <div class="infobox" id="i-sector"></div><p class="sub" id="sec-sub">Click a bar to filter and see its subsectors.</p><div class="bars" id="b-sector"></div></div>
+    <div class="card"><h2>By type of site <button class="info" data-info="i-site" aria-expanded="false" aria-label="About this chart">i</button></h2>
+      <div class="infobox" id="i-site"></div><p class="sub">Click a bar to filter.</p><div class="bars" id="b-site"></div></div>
+    <div class="card"><h2>Top companies <button class="info" data-info="i-company" aria-expanded="false" aria-label="About this chart">i</button></h2>
+      <div class="infobox" id="i-company"></div><p class="sub">Grouped by parent company. Click to filter.</p><div class="bars" id="b-company"></div></div>
+    <div class="card"><h2>By state <button class="info" data-info="i-state" aria-expanded="false" aria-label="About this chart">i</button></h2>
+      <div class="infobox" id="i-state"></div><p class="sub">Click to filter.</p><div class="bars" id="b-state"></div></div>
+    <div class="card wide">
+      <h2>Job titles <button class="info" data-info="i-titles" aria-expanded="false" aria-label="About this section">i</button></h2>
+      <div class="infobox" id="i-titles"></div>
+      <p class="sub" id="jt-sub"></p>
+      <div class="grid" style="margin:0">
+        <div><div class="note" style="margin-bottom:6px">Role families (employees)</div><div class="bars" id="b-role"></div></div>
+        <div><div class="note" style="margin-bottom:6px">Most common titles (employees)</div><div class="bars" id="b-title"></div></div>
+      </div>
+    </div>
+    <div class="card wide">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap">
+        <div><h2>Notices <button class="info" data-info="i-table" aria-expanded="false" aria-label="About this table">i</button></h2><p class="sub" id="tbl-sub"></p></div>
+        <button class="btn" id="dl">Download these notices (CSV)</button>
+      </div>
+      <div class="infobox" id="i-table"></div>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Date</th><th>Employer</th><th>State</th><th>Location</th><th style="text-align:right">Jobs</th><th>Sector · site</th></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table></div>
+      <div style="text-align:center;margin-top:10px"><button class="btn" id="more">Show more</button></div>
+    </div>
+    <div class="card wide">
+      <details>
+        <summary>About this data, and what it can't tell you</summary>
+        <div class="note" style="margin-top:8px" id="about"></div>
+        <div class="tablewrap" style="margin-top:8px"><table>
+          <thead><tr><th>State</th><th style="text-align:right">Notices (all years)</th><th>Latest notice</th><th>Status</th></tr></thead>
+          <tbody id="cov"></tbody>
+        </table></div>
+      </details>
+    </div>
+  </div>
+</template>
+
+<script>
+(function () {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const fmt = new Intl.NumberFormat("en-US");
+  const pct = (a, b) => b ? Math.round(100 * a / b) + "%" : "0%";
+  const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  const monthLabel = (m) => m ? MONTHS[+m.slice(5, 7) - 1] + " " + m.slice(0, 4) : "";
+  const addMonths = (m, k) => { let y = +m.slice(0, 4), mo = +m.slice(5, 7) - 1 + k; y += Math.floor(mo / 12); mo = ((mo % 12) + 12) % 12; return y + "-" + String(mo + 1).padStart(2, "0"); };
+  const dayLabel = (d) => d ? +d.slice(8, 10) + " " + MONTHS[+d.slice(5, 7) - 1] + " " + d.slice(0, 4) : "";
+  const monthEnd = (m) => { const n = addMonths(m, 1); return new Date(Date.UTC(+n.slice(0, 4), +n.slice(5, 7) - 1, 0)).toISOString().slice(0, 10); };
+  const addYears = (d, k) => { const y = +d.slice(0, 4) + k, md = d.slice(5); return y + "-" + (md === "02-29" ? "02-28" : md); };
+  const isDay = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d || "");
+  // the exact day used for date filters: the notice date, else the published date, else the estimate
+  function dayOf(n) {
+    let d = "";
+    if (n.date_basis === "notice date") d = (n.notice_date || "").slice(0, 10);
+    else if (n.date_basis === "first published") d = (n.first_seen || "").slice(0, 10);
+    else if (isDay(n.effective_date)) {
+      d = new Date(Date.parse(n.effective_date + "T00:00:00Z") - 60 * 864e5).toISOString().slice(0, 10);
+      const fs = (n.first_seen || "").slice(0, 10); if (isDay(fs) && fs < d) d = fs;
+    }
+    return isDay(d) && d.slice(0, 7) === n.month ? d : n.month + "-01";
+  }
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const safeUrl = (u) => /^https?:\/\//i.test(u || "") ? u : null;
+  const jobsOf = (n) => n.dup ? 0 : (+n.jobs || 0);        // likely duplicates count once
+  const NOT_COVERED = "Arkansas, Minnesota, Nevada, New Hampshire, North Carolina, West Virginia and Wyoming";
+
+  function parseCSV(text) {
+    const rows = []; let row = [], f = "", q = false;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (q) { if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+      else if (c === '"') q = true;
+      else if (c === ",") { row.push(f); f = ""; }
+      else if (c === "\n") { row.push(f); rows.push(row); row = []; f = ""; }
+      else if (c !== "\r") f += c;
+    }
+    if (f || row.length) { row.push(f); rows.push(row); }
+    const head = rows.shift() || [];
+    return rows.filter(r => r.length > 1).map(r => Object.fromEntries(head.map((h, i) => [h, r[i] || ""])));
+  }
+
+  let SUBS = {}, SUBPARENT = {};   // sector -> subsectors; subsector -> sector
+  const isSub = (x) => !!SUBPARENT[x];
+  // Subsector accuracy check against the industry codes 8 states record (warn_alerts.py
+  // --evaluate-sectors): [states code it, AI found of those, AI picked, states agree].
+  const CHECK_DATE = "18 Dec 2026 (after tightening the AI's rules)";
+  const SUB_CHECK = {"dealers":[10,4,17,4],"parts suppliers":[31,17,63,17],"repair & aftermarket":[5,2,13,2],"vehicle makers":[7,4,16,4],"airlines":[43,29,36,29],"airports & ground handling":[20,10,26,10],"engineering & infrastructure":[21,4,12,4],"facilities services":[4,0,12,0],"property management & real estate":[14,9,24,9],"K-12":[6,4,6,4],"higher education":[9,8,11,8],"electric & gas utilities":[13,8,9,8],"mining":[29,29,42,29],"oil & gas":[2,1,11,1],"waste & recycling":[5,3,6,3],"banks":[18,16,27,16],"investment & asset management":[22,9,12,9],"mortgage & lending":[17,6,14,6],"health insurers":[2,1,11,1],"home health":[1,1,8,1],"hospitals & health systems":[27,22,32,22],"labs & diagnostics":[6,5,12,5],"nursing & long-term care":[19,13,21,13],"physician & outpatient":[17,11,19,11],"casinos & gaming":[8,8,11,8],"catering & contract food":[18,14,31,14],"hotels":[78,70,94,70],"restaurants":[82,54,65,54],"aerospace & defence":[7,5,18,5],"building materials":[46,10,43,10],"food & beverage":[91,62,91,62],"furniture & wood":[40,13,21,13],"machinery & equipment":[65,38,125,38],"medical devices":[14,8,19,8],"metals & steel":[156,40,73,40],"packaging & paper":[25,21,88,21],"pharma & biotech":[16,14,20,14],"semiconductors & electronics":[39,13,40,13],"textiles & apparel":[32,11,17,11],"marketing & advertising":[7,2,9,2],"news & publishing":[17,12,21,12],"telecom & cable":[10,8,26,8],"last-mile & courier":[4,1,12,1],"parcel carriers & postal":[20,6,10,6],"medical transport":[3,3,10,3],"school buses":[6,4,6,4],"transit & buses":[20,13,21,13],"accounting":[5,2,2,2],"call centres & outsourcing":[5,3,30,3],"cleaning & janitorial":[6,3,15,3],"consulting":[25,4,22,4],"security services":[12,12,24,12],"staffing":[18,13,24,13],"freight rail":[6,1,6,1],"grocery":[31,21,34,21],"home & DIY":[12,8,16,8],"pharmacies & drugstores":[7,2,5,2],"IT services":[19,6,15,6],"software":[2,1,14,1],"truckload & LTL carriers":[56,25,50,25],"cold storage":[5,2,2,2]};
+  // A review of every subsector on 18 Dec 2026: its biggest employers and a random sample read
+  // one by one (by Claude, not by a person). good = mostly right; mixed = a real problem,
+  // explained; few = too few notices to judge. This wins over the industry-code scores, which
+  // often reflect where states file a company rather than an error.
+  const HAND_DATE = "18 Dec 2026";
+  const HAND_CHECK = {"truckload & LTL carriers":["good","Yellow/YRC, J.B. Hunt, Ruan, CRST and similar carriers."],"freight brokerage":["few","Only 8 notices; those there (Convoy, RXO) are right."],"tank & bulk hauling":["mixed","Small, and includes a winery (Bronco Wine) by mistake."],"3PL & contract logistics":["good","DHL, GXO, GEODIS, Ryder, Penske, Saddle Creek, CEVA. Re-checked after wholesale distributors got their own subsector."],"e-commerce fulfilment":["good","Amazon, Chewy, Stitch Fix, Radial, ShipMonk and similar."],"cold storage":["few","Only 7 notices; mostly right (Lineage)."],"freight forwarding":["good","Kuehne + Nagel, Flexport, DB Schenker, Expeditors; a couple of drinks distributors slipped in."],"parcel carriers & postal":["good","UPS, FedEx, DHL."],"last-mile & courier":["good","Delivery contractors and couriers; a few Uber offices slipped in."],"food & grocery delivery apps":["few","Only 6 notices."],"freight rail":["mixed","Only 6 notices, and some are rail equipment makers (Wabtec) rather than railroads. Many railroad crew-transport notices (Railcrew Xpress) have no subsector."],"passenger rail":["good","Amtrak, Brightline and contract operators; small."],"ports & terminals":["mixed","Small; stevedores and terminal operators, but also two shipyards."],"shipping lines":["few","Only 8 notices (Maersk, CMA CGM, Yang Ming, a river-cruise line)."],"airlines":["good","Spirit, Southwest, American, regional carriers."],"airports & ground handling":["good","Ground handlers and airport services (Swissport, Menzies, Prospect, G2, Unifi). The industry-code check scored this low, but the employers are right."],"air cargo":["few","Only 9 notices; includes an aircraft lessor (AerCap)."],"transit & buses":["good","MV Transportation, Transdev, First Transit, Greyhound-type lines."],"school buses":["good","First Student, Durham, Student Transportation of America."],"medical transport":["good","Ambulance and non-emergency medical transport firms."],"rideshare & taxi":["good","Lyft, Uber, Revel, Zipcar; small."],"vehicle makers":["good","GM, Stellantis/FCA, Tesla, Ford, Rivian; includes RV makers."],"parts suppliers":["good","Lear, Adient, Faurecia, Yanfeng, Webasto, First Brands, Dana. The industry-code check scored this low because states code these plants as metal or plastics work; the employers are right."],"EVs & batteries":["good","BlueOval SK, Ultium Cells, SK Battery, Lucid, Fisker, QuantumScape."],"dealers":["good","Car and RV dealers and used-car sellers (Vroom, Off Lease Only, Lazydays); one stray (Staples)."],"repair & aftermarket":["good","Advance Auto Parts, Pep Boys, tyre and parts distributors."],"food & beverage":["good","Tyson, Dreyer's, Frito-Lay, JBS, Del Monte, Boar's Head, and fruit growers and packers."],"pharma & biotech":["good","Bristol Myers Squibb, Takeda, Pfizer, Gilead and many biotechs."],"medical devices":["good","DexCom, BD, Baxter, Medtronic, Boston Scientific, plus lab-instrument makers (Thermo Fisher, Illumina, Agilent)."],"semiconductors & electronics":["good","Intel, Qualcomm, Broadcom, Applied Materials, Lam Research, Infineon, onsemi, SK hynix, Jabil, TTM. Re-checked after chip makers were moved here."],"aerospace & defence":["good","Boeing, Northrop Grumman, L3Harris, BAE, Lockheed. The industry-code check scored this low, but the employers are right."],"chemicals & plastics":["good","INEOS, Invista, Henkel, Chemours, plastics moulders."],"metals & steel":["good","Cleveland-Cliffs, U.S. Steel, Nucor, Arconic, foundries. Precise, but the check suggests many smaller metal shops are elsewhere."],"machinery & equipment":["good","Deere, Stanley Black & Decker, Timken, Kennametal; also appliance makers (Whirlpool, Electrolux) and chip-equipment maker Lam Research."],"packaging & paper":["good","International Paper, Georgia-Pacific, WestRock, PCA, glass-container makers; also some commercial printers. The industry-code check scored this low, but the employers are right."],"textiles & apparel":["good","Shaw, Milliken, Parkdale, Levi Strauss, Delta Apparel."],"building materials":["good","JELD-WEN, Owens Corning, PGT, Milgard, cement plants. The check scored this low because states code windows and doors as wood or metal products."],"furniture & wood":["good","Leggett & Platt, cabinet makers, Ashley, MillerKnoll, sawmills."],"grocery":["good","Supermarkets and online grocers. Walmart supercenters count here and under discount stores; one food wholesaler (UNFI) slipped in."],"department & discount stores":["good","Big Lots, Macy's, Kohl's, Target, 99 Cents Only."],"apparel & fashion":["good","David's Bridal, Gap, Forever 21, Express, H&M."],"home & DIY":["good","Bed Bath & Beyond, True Value, Home Depot, LL Flooring, IKEA."],"pharmacies & drugstores":["good","Rite Aid, CVS, Walgreens, specialty pharmacies."],"e-commerce":["good","Wayfair, Chewy, Zulily, HSN, and stores' online arms."],"convenience & fuel":["few","Only 23 notices (Chevron stations, Wawa, Maverik). A drinks wholesaler wrongly tagged here has been corrected by hand."],"specialty stores":["good","A catch-all by design: auto-parts stores, cannabis dispensaries, crafts, sporting goods."],"restaurants":["good","Starbucks, Panera, Pizza Hut and Burger King franchisees, Darden brands."],"hotels":["good","Marriott, Hilton, Hyatt properties and resorts."],"casinos & gaming":["good","Card rooms, casinos, gaming-tech firms; small."],"entertainment & leisure venues":["good","ASM Global, AEG, Live Nation, theme parks, cinemas."],"catering & contract food":["good","Sodexo, Aramark, Compass, Gate Gourmet."],"hospitals & health systems":["good","Hospitals and health systems."],"physician & outpatient":["good","Clinics, physician groups, mental-health and therapy providers."],"nursing & long-term care":["good","Nursing homes, rehab and senior living."],"home health":["good","Home-care agencies; one transit operator slipped in."],"labs & diagnostics":["good","Labcorp, Quest, Cue Health, Invitae, Charles River."],"health insurers":["good","Elevance, Blue Shield, Molina, Centene, Cigna. The industry-code check had almost nothing to compare against."],"software":["good","Oracle, Microsoft, Intuit, VMware, game studios."],"IT services":["good","GDIT, Peraton, Leidos, Accenture, Wipro, IBM."],"internet & platforms":["good","Meta, Google, LinkedIn, eBay, Snap, Netflix."],"cybersecurity":["few","Only 4 notices."],"banks":["good","Wells Fargo, Capital One, JPMorgan Chase, Citi, regional banks."],"mortgage & lending":["good","Mortgage lenders and servicers, auto finance."],"insurance":["good","State Farm, Farmers, Prudential, USAA, insurance brokers."],"payments & fintech":["good","Block, Visa, PayPal, Fiserv, Affirm, Chime."],"investment & asset management":["good","Morgan Stanley, Goldman Sachs, Schwab, LPL."],"news & publishing":["good","Gannett, LA Times, Washington Post, Tribune papers; a printer and a record label slipped in."],"TV, film & entertainment":["good","Paramount, NBCUniversal, Warner Bros. Discovery, studios."],"telecom & cable":["good","UScellular, Charter, T-Mobile, Comcast, AT&T, Verizon, Dish. The industry-code check scored this low, but the employers are right."],"marketing & advertising":["good","IPG, McCann, Leo Burnett and other agencies."],"electric & gas utilities":["good","Vistra, PG&E, NRG, Southern California Edison; one stray (LegalZoom)."],"oil & gas":["good","Chevron, Exxon, Marathon, Baker Hughes, refiners."],"renewables":["good","SunPower, Sunrun, Bloom Energy, battery storage, EV charging."],"mining":["good","Metal and coal mines."],"water":["few","Only 3 notices."],"waste & recycling":["good","Republic Services, WM, Covanta, recyclers."],"contractors & builders":["good","Construction and trade contractors, solar installers."],"engineering & infrastructure":["good","KBR, Amentum, Bechtel, Parsons, Balfour Beatty. The industry-code check scored this low, but the employers are right."],"homebuilders":["few","Only 5 notices."],"property management & real estate":["good","Cushman & Wakefield, JLL, property managers, parking operators."],"facilities services":["good","ABM, Aramark facilities, Flagship, CBRE, tree services."],"K-12":["good","Charter school networks, school districts, after-school providers."],"higher education":["good","Universities and colleges; Sodexo's campus dining slipped in."],"federal government":["good","Federal agencies, Job Corps centres, JPL."],"state & local government":["good","State agencies, counties, local authorities."],"non-profits":["good","Head Start, community action agencies, Catholic Charities, YMCAs, Southwest Key."],"call centres & outsourcing":["good","Genpact, TTEC, Concentrix, Conduent, Maximus, Webhelp. The industry-code check scored this low because states code these firms as business support; the employers are right."],"staffing":["good","Kelly, Randstad, Adecco and smaller staffing firms; one stray (Abbott Laboratories)."],"consulting":["good","Accenture, EY, ICF, Abt, Tata Consultancy; a few architecture firms slipped in. Re-checked after government contractors were split out."],"legal":["good","Law firms; small."],"accounting":["few","Only 3 notices."],"security services":["good","Allied Universal, Inter-Con, Covenant Aviation Security, guard firms."],"cleaning & janitorial":["good","GDI, ABM, Packers Sanitation, Crothall. The industry-code check scored this low, but the employers are right."],"computers & devices":["good","Cisco, Apple, Samsung, Western Digital, NetApp, HPE, Logitech; also Peloton and an EV-charger maker."],"wholesale distributors":["good","Essendant, S&S Activewear, Owens & Minor, C&S, UNFI, McKesson, US Foods, Ingram Micro, and Republic National Distributing (corrected by hand)."],"government contractors":["good","Amentum, KBR, GDIT, Peraton, Leidos, Jacobs, ASRC Federal, MITRE, Job Corps operators. TTEC and Maximus also appear for their government contact-centre work."]};
+  const SUB_MARK = { mixed: " (mixed)", few: " (few notices)" };
+  function quality(sub) {
+    const c = SUB_CHECK[sub]; if (!c || (c[0] < 5 && c[2] < 5)) return { q: "unchecked" };
+    const finds = c[0] ? c[1] / c[0] : null, agrees = c[2] ? c[3] / c[2] : null;
+    const rough = (finds !== null && finds < 0.5) || (agrees !== null && agrees < 0.4);
+    return { q: rough ? "rough" : "good", finds, agrees, c };
+  }
+  const share = (x) => x === null ? "–" : Math.round(x * 100) + "%";
+  // The subsector part of the sector info box: how each subsector of the chosen sector did.
+  function subReliability() {
+    const subs = SUBS[S.sector] || []; if (!subs.length) return [];
+    const by = { good: [], mixed: [], few: [] };
+    for (const x of subs) { const h = HAND_CHECK[x]; if (h) by[h[0]].push(h[0] === "mixed" ? `${x}: ${h[1]}` : x); }
+    const codes = (x) => { const r = quality(x); return r.q === "unchecked" ? "" : ` Against the industry codes eight states record (${CHECK_DATE}): of the employers the states put here, the AI found ${share(r.finds)}; of those the AI put here, the states agree on ${share(r.agrees)}.`; };
+    const out = [`How good are ${S.sector}'s subsectors? Checked on ${HAND_DATE} by reading each subsector's biggest employers and a random sample of the rest. This review was done by Claude, an AI, not by a person.`];
+    if (by.good.length) out.push(["Mostly right:", by.good.join(", ") + "."]);
+    if (by.mixed.length) out.push(["Mixed (marked in the list):", by.mixed.join(" ")]);
+    if (by.few.length) out.push(["Too few notices to judge:", by.few.join(", ") + "."]);
+    if (S.sub && HAND_CHECK[S.sub]) { const h = HAND_CHECK[S.sub]; out.unshift(["This subsector:", `${S.sub} is ${h[0] === "good" ? "mostly right" : h[0] === "mixed" ? "mixed" : "too small to judge"}. ${h[1]}${codes(S.sub)}`]); }
+    return out;
+  }
+  let N = [], T = [], META = {}, ALLMONTHS = [], shown = 50, COVERED = 0;
+  const DEFAULTS = { q: "", sector: "", sub: "", site: "", state: "", company: "", role: "", from: "", to: "", metric: "j" };
+  const S = Object.assign({}, DEFAULTS);
+
+  function readHash() {
+    const p = new URLSearchParams(location.hash.slice(1));
+    for (const k of Object.keys(S)) S[k] = p.has(k) ? p.get(k) : DEFAULTS[k];
+    // older links used whole months
+    if (/^\d{4}-\d{2}$/.test(S.from)) S.from += "-01";
+    if (/^\d{4}-\d{2}$/.test(S.to)) S.to = monthEnd(S.to);
+    if (!isDay(S.from)) S.from = ""; if (!isDay(S.to)) S.to = "";
+    // a subsector in the sector slot (older links), or one that doesn't belong to the sector
+    if (isSub(S.sector)) { S.sub = S.sector; S.sector = SUBPARENT[S.sub]; }
+    if (S.sub && SUBPARENT[S.sub] !== S.sector) S.sub = "";
+  }
+  function writeHash() {
+    const p = new URLSearchParams();
+    for (const [k, v] of Object.entries(S)) if (v && v !== DEFAULTS[k]) p.set(k, v);
+    history.replaceState(null, "", p.toString() ? "#" + p.toString() : location.pathname);
+  }
+
+  function matches(n, opts) {
+    opts = opts || {};
+    if (S.sector && !n._sectors.includes(S.sector)) return false;
+    if (S.sub && !opts.noSub && !n._subs.includes(S.sub)) return false;
+    if (S.site && n.site !== S.site) return false;
+    if (S.state && n.state !== S.state) return false;
+    if (S.company && n.parent !== S.company) return false;
+    if (S.role && !n._roles.includes(S.role)) return false;
+    if (S.q && !n._text.includes(S.q.toLowerCase())) return false;
+    if (!opts.anyDate) {
+      if (S.from && n._day < S.from) return false;
+      if (S.to && n._day > S.to) return false;
+    }
+    return true;
+  }
+  const value = (n) => S.metric === "j" ? jobsOf(n) : 1;
+  const unit = () => S.metric === "j" ? "jobs" : "notices";
+
+  // ---- info boxes
+  function info(id, paras) {
+    const box = $(id); if (!box) return; box.textContent = "";
+    for (const p of paras) { const e = el("p"); if (Array.isArray(p)) { e.appendChild(el("b", null, p[0] + " ")); e.appendChild(document.createTextNode(p[1])); } else e.textContent = p; box.appendChild(e); }
+  }
+  function wireInfo() {
+    document.querySelectorAll(".info").forEach(b => b.onclick = (ev) => {
+      ev.stopPropagation();
+      const box = $(b.dataset.info), open = !box.classList.contains("open");
+      box.classList.toggle("open", open); b.setAttribute("aria-expanded", open);
+    });
+    document.addEventListener("click", (ev) => {   // a pop-over over the figures closes on any click outside it
+      document.querySelectorAll(".kpi .infobox.open").forEach(box => {
+        if (!box.contains(ev.target)) { box.classList.remove("open"); const b = document.querySelector(`[data-info="${box.id}"]`); if (b) b.setAttribute("aria-expanded", "false"); }
+      });
+    });
+  }
+
+  function bars(target, counts, onClick, selected, limit) {
+    const box = $(target); box.textContent = "";
+    const items = Object.entries(counts).filter(([k, v]) => k && v > 0).sort((a, b) => b[1] - a[1]).slice(0, limit || 12);
+    if (!items.length) { box.appendChild(el("div", "empty", "Nothing matches.")); return; }
+    const max = items[0][1] || 1;
+    for (const [k, v] of items) {
+      const r = el("div", "row" + (selected === k ? " sel" : ""));
+      r.title = k + ": " + fmt.format(v);
+      r.appendChild(el("div", "name", k));
+      const t = el("div", "track"), f = el("div", "fill"); f.style.width = (100 * v / max) + "%"; t.appendChild(f); r.appendChild(t);
+      r.appendChild(el("div", "num", fmt.format(v)));
+      if (onClick) { r.tabIndex = 0; r.onclick = () => onClick(k); r.onkeydown = (e) => { if (e.key === "Enter") onClick(k); }; }
+      box.appendChild(r);
+    }
+  }
+  const toggle = (key) => (k) => { S[key] = S[key] === k ? "" : k; shown = 50; update(); };
+
+  function timeline(rowsAnyDate) {
+    const box = $("timeline"); [...box.querySelectorAll("svg")].forEach(s => s.remove());
+    const byM = {}, topM = {};
+    for (const n of rowsAnyDate) {
+      byM[n.month] = (byM[n.month] || 0) + value(n);
+      if (!topM[n.month] || jobsOf(n) > jobsOf(topM[n.month])) topM[n.month] = n;
+    }
+    const months = ALLMONTHS; if (!months.length) return;
+    const W = box.clientWidth || 800, H = 220, P = { l: 52, r: 8, t: 10, b: 26 };
+    const max = Math.max(1, ...months.map(m => byM[m] || 0));
+    const bw = (W - P.l - P.r) / months.length;
+    const y = (v) => H - P.b - (H - P.t - P.b) * v / max;
+    const NS = "http://www.w3.org/2000/svg", svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("height", H);
+    svg.setAttribute("role", "img"); svg.setAttribute("aria-label", (S.metric === "j" ? "Jobs affected" : "Notices") + " by month");
+    const mk = (t, a) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); return e; };
+    for (const g of [0, .5, 1]) {
+      const yy = y(max * g); svg.appendChild(mk("line", { x1: P.l, x2: W - P.r, y1: yy, y2: yy, stroke: "#e3e8ee" }));
+      const lab = mk("text", { x: P.l - 6, y: yy + 4, "text-anchor": "end", "font-size": 11, fill: "#5d6b7a" }); lab.textContent = fmt.format(Math.round(max * g)); svg.appendChild(lab);
+    }
+    months.forEach((m, i) => {
+      const inRange = (!S.from || m >= S.from.slice(0, 7)) && (!S.to || m <= S.to.slice(0, 7));
+      if (inRange && (S.from || S.to)) svg.appendChild(mk("rect", { x: P.l + i * bw, y: P.t, width: bw, height: H - P.t - P.b, fill: "#f3f7fb" }));
+      const v = byM[m] || 0;
+      const r = mk("rect", { x: P.l + i * bw + bw * 0.12, y: y(v), width: Math.max(1, bw * 0.76), height: H - P.b - y(v), fill: inRange ? "#1f5f8b" : "#9fb6c9", rx: 1.5 });
+      const hit = mk("rect", { x: P.l + i * bw, y: P.t, width: bw, height: H - P.t - P.b, fill: "transparent" });
+      hit.addEventListener("mousemove", (e) => {
+        const tip = $("tip"), pm = addMonths(m, -12), prev = byM[pm] || 0, top = topM[m];
+        let t = `${monthLabel(m)}${i === months.length - 1 ? " (so far)" : ""}: ${fmt.format(v)} ${unit()}`;
+        if (months.includes(pm)) t += ` · a year earlier ${fmt.format(prev)}`;
+        if (S.metric === "j" && top && v && jobsOf(top) / v >= 0.2) t += ` · ${top.parent} alone: ${pct(jobsOf(top), v)}`;
+        tip.textContent = t;
+        const bb = box.getBoundingClientRect(); tip.style.left = Math.min(Math.max(e.clientX - bb.left, 140), bb.width - 140) + "px"; tip.style.top = (y(v) + 4) + "px"; tip.style.display = "block";
+      });
+      hit.addEventListener("mouseleave", () => { $("tip").style.display = "none"; });
+      svg.appendChild(r); svg.appendChild(hit);
+      if (m.endsWith("-01")) { const t = mk("text", { x: P.l + i * bw + bw / 2, y: H - 8, "text-anchor": "middle", "font-size": 11, fill: "#5d6b7a" }); t.textContent = m.slice(0, 4); svg.appendChild(t); }
+    });
+    let d = ""; months.forEach((m, i) => { const pm = addMonths(m, -12); if (!months.includes(pm)) return; d += (d ? "L" : "M") + (P.l + i * bw + bw / 2) + "," + y(byM[pm] || 0); });
+    if (d) svg.appendChild(mk("path", { d, fill: "none", stroke: "#c2410c", "stroke-width": 1.5, "stroke-dasharray": "4 3", opacity: .8 }));
+    box.appendChild(svg);
+  }
+
+  // comparison window: the period picked, or the 12 latest complete months
+  function periods() {
+    const last = ALLMONTHS[ALLMONTHS.length - 1], thisMonth = new Date().toISOString().slice(0, 7);
+    const lastFull = last === thisMonth ? addMonths(last, -1) : last;
+    const ranged = !!(S.from || S.to);
+    const to = S.to || (ranged ? monthEnd(last) : monthEnd(lastFull)), from = S.from || (ranged ? ALLMONTHS[0] + "-01" : addMonths(lastFull, -11) + "-01");
+    return { ranged, from, to, pf: addYears(from, -1), pt: addYears(to, -1),
+             label: ranged ? "vs a year earlier" : "in the 12 months to " + monthLabel(lastFull) + " vs the 12 before" };
+  }
+
+  function kpis(rows) {
+    const jobs = rows.reduce((a, n) => a + jobsOf(n), 0);
+    const comps = new Set(rows.map(n => n.parent)).size;
+    $("k-n").textContent = fmt.format(rows.length); $("k-j").textContent = fmt.format(jobs);
+    $("k-c").textContent = fmt.format(comps); $("k-s").textContent = fmt.format(new Set(rows.map(n => n.state)).size);
+    for (const id of ["k-nd", "k-jd", "k-cd"]) { $(id).textContent = ""; $(id).className = "d"; }
+    // concentration: one notice dominating the jobs figure
+    const top = rows.reduce((a, n) => jobsOf(n) > (a ? jobsOf(a) : 0) ? n : a, null);
+    const flag = $("k-jflag");
+    if (top && jobs && jobsOf(top) / jobs >= 0.2 && rows.length > 1) {
+      flag.hidden = false;
+      flag.textContent = `One notice is ${pct(jobsOf(top), jobs)} of this figure: ${top.employer} (${top.state}, ${monthLabel(top.month)}, ${fmt.format(jobsOf(top))} jobs).`;
+    } else flag.hidden = true;
+    // year-on-year
+    const P = periods();
+    if (P.pf.slice(0, 7) < ALLMONTHS[0]) { $("k-jd").textContent = "no year-earlier data for this period"; $("k-jd").className = "d note"; return; }
+    const sel = N.filter(n => matches(n, { anyDate: true }));
+    const now = sel.filter(n => n._day >= P.from && n._day <= P.to), prev = sel.filter(n => n._day >= P.pf && n._day <= P.pt);
+    const ch = (a, b, id) => {
+      if (!b) return;
+      if (b < 10) { $(id).textContent = `${fmt.format(a)} vs ${fmt.format(b)} (${P.label.replace(/^vs |^in /, "")})`; $(id).className = "d note"; return; }
+      const p = Math.round(100 * (a - b) / b);
+      $(id).textContent = (p > 0 ? "▲ " : p < 0 ? "▼ " : "") + Math.abs(p) + "% " + P.label + " (" + fmt.format(a) + " vs " + fmt.format(b) + ")";
+      $(id).className = "d " + (p > 0 ? "up" : p < 0 ? "down" : "");
+    };
+    ch(now.reduce((a, n) => a + jobsOf(n), 0), prev.reduce((a, n) => a + jobsOf(n), 0), "k-jd");
+    ch(new Set(now.map(n => n.parent)).size, new Set(prev.map(n => n.parent)).size, "k-cd");
+    ch(now.length, prev.length, "k-nd");
+  }
+
+  function explain(rows) {
+    const noJobs = rows.filter(n => !(+n.jobs)).length;
+    const noJobsStates = {}; for (const n of rows) if (!(+n.jobs)) noJobsStates[n.state] = (noJobsStates[n.state] || 0) + 1;
+    const worst = Object.entries(noJobsStates).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([s, c]) => `${s} (${fmt.format(c)})`).join(", ");
+    const dups = rows.filter(n => n.dup).length;
+    const est = rows.filter(n => n.date_basis && n.date_basis !== "notice date").length;
+    const untagged = rows.filter(n => !n._sectors.length).length;
+    const nosite = rows.filter(n => !n.site || n.site === "unknown").length;
+    const P = periods();
+    const cov = `The data covers ${COVERED} states plus DC. Not covered: ${NOT_COVERED}.`;
+    info("i-jobs", [
+      ["What it is:", "the total number of jobs that employers said would be affected, added up across the notices in your current view."],
+      ["Where it comes from:", "the 'number affected' each employer reported on its WARN notice to the state, as collected by Big Local News (Stanford)."],
+      ["Limitations:", `${cov} ${fmt.format(noJobs)} of these ${fmt.format(rows.length)} notices (${pct(noJobs, rows.length)}) give no job count, so they add nothing here${worst ? `; most are from ${worst}` : ""}. ${dups ? `${fmt.format(dups)} notices look like the same cut reported twice (same company and job count within 90 days) and are counted once. ` : ""}Employers report planned numbers; the final number can differ. Only layoffs big enough to need a WARN notice (usually 50+ at one site) appear.`],
+      ["Change figure:", `compares ${P.ranged ? "the dates you picked with the same dates a year earlier" : `the 12 months to ${monthLabel(P.to.slice(0, 7))} with the 12 before (the current, unfinished month is left out)`}, for the same filters. A big single notice can swing it: check the note below the figure.`]]);
+    info("i-comp", [
+      ["What it is:", "how many different companies filed the notices in your view, grouped by parent company (so FedEx's many legal entities count once)."],
+      ["Why it's useful:", "it shows how widespread layoffs are, and isn't inflated by a company filing a separate notice for each site."],
+      ["Limitations:", "the parent company is suggested by AI from the employer's name and can be wrong, especially for small or little-known firms. Check before reporting."]]);
+    info("i-notices", [
+      ["What it is:", "how many WARN notices (filings) match your view."],
+      ["Limitations:", "a notice is a filing, not a layoff of a fixed size. Some employers file one per site, so one company can add dozens in a month (one California employer filed 43 in October 2025). Prefer jobs or companies for trends. Amended notices are counted once, in their latest version."]]);
+    info("i-states", [
+      ["What it is:", "how many states (and DC) have at least one notice in your view."],
+      ["Limitations:", `${cov} Some states stop updating for a while when their website changes; see 'About this data' at the bottom for each state's latest notice.`]]);
+    info("i-time", [
+      ["What it is:", `${S.metric === "j" ? "jobs affected" : "notices"} per month, for your current filters (the date range only shades the chart).`],
+      ["Dates:", `each notice is placed in the month of its notice date. Georgia, Michigan, New Jersey, Pennsylvania and Rhode Island publish no notice date, so for them the month is estimated as two months before the layoff date (the usual gap)${est ? `: ${fmt.format(est)} notices in this view have an estimated month` : ""}. The latest month is incomplete.`],
+      ["Limitations:", "states post notices days or weeks after employers file them, so recent months fill in over time. A single large notice can create a spike: pointing at a bar names it when it is 20% or more of the month."]]);
+    info("i-sector", [
+      ["What it is:", `${unit()} by industry sector of the employer${Object.keys(SUBS).length ? ", or, once you pick a sector, by its subsectors (for example automotive › parts suppliers)" : ""}. A notice can be in more than one sector or subsector, so the bars can add up to more than the total.`],
+      ["Where it comes from:", `an AI model (${META.model || "OpenAI"}) sorted each employer into sectors${Object.keys(SUBS).length ? " and subsectors" : ""} from a fixed list, using its name, location and what it knows about the company. WARN notices themselves don't record an industry.`],
+      ["Limitations:", `in a check against the official industry codes eight states record, the AI found about three-quarters of transport and warehousing employers, and most of its 'wrong' tags were arguable rather than wrong. Subsectors are a finer split, so they are wrong more often than sectors, especially for firms whose name doesn't say what they do; some employers get a sector but no subsector. ${untagged ? `${fmt.format(untagged)} notices in this view couldn't be sorted into a sector and aren't shown.` : ""}`],
+      ...(META.corrected ? [["Corrections:", `${fmt.format(META.corrected)} notices (all dates) have their sector set by hand from the corrections list rather than by the AI. They're marked "checked by hand" in the table.`]] : []),
+      ...subReliability()]);
+    info("i-site", [
+      ["What it is:", `${unit()} by the type of workplace the notice is for, e.g. contact centres, warehouses or stores. Use it to follow a kind of job across industries: 'contact centre' for customer service, for example.`],
+      ["Where it comes from:", "an AI model's judgement from the employer's name and address (e.g. 'Customer Care Center', 'Distribution Center')."],
+      ["Limitations:", `most notices don't say what kind of site it is, so this is often a best guess. ${nosite ? `For ${fmt.format(nosite)} notices in this view (${pct(nosite, rows.length)}) the type couldn't be told and they aren't shown.` : ""} A contact centre inside a bank's head office, for example, will usually be missed.`]]);
+    info("i-company", [
+      ["What it is:", `the parent companies with the most ${unit()} in your view.`],
+      ["Limitations:", "parent companies are suggested by AI and can be wrong; check before reporting. Franchisees and contractors (e.g. a firm running a retailer's warehouse) appear under their own name, not the brand's."]]);
+    info("i-state", [
+      ["What it is:", `${unit()} by the state the notice was filed in (where the affected site is).`],
+      ["Limitations:", `${cov} States differ in their thresholds and in how promptly and completely they publish, so compare states with care.`]]);
+    const lt = META.letters || {};
+    info("i-titles", [
+      ["What it is:", "the job titles employers listed in their notice letters, with the number of employees in each, grouped into role families such as 'customer service'."],
+      ["Where it comes from:", `only ${(lt.states || []).join(" and ") || "a few states"} publish the letters themselves. An AI model read ${fmt.format(lt.with_titles || 0)} letters and copied out the titles and counts; worker names are never kept.`],
+      ["Limitations:", "this is a sample from those states, not a national count. Many letters give no titles. The AI can misread scanned letters: open the letter (linked in the table) and check before using a figure."]]);
+    info("i-table", [
+      ["What it is:", "every notice in your view, newest first, as reported by the state."],
+      ["Columns:", "employer as filed; underneath, the AI-suggested parent company, any job titles from the letter, and a link to the letter where the state publishes one. Sector and site type are AI-tagged."],
+      ["Check:", "before using any notice, check it against the state's own record or the letter."]]);
+  }
+
+  function table(rows) {
+    const tb = $("tbody"); tb.textContent = "";
+    const sorted = rows.slice().sort((a, b) => (b.notice_date || b.first_seen).localeCompare(a.notice_date || a.first_seen));
+    for (const n of sorted.slice(0, shown)) {
+      const tr = el("tr");
+      const dcell = el("td", null, n.notice_date || n.first_seen);
+      if (n.date_basis && n.date_basis !== "notice date") dcell.appendChild(el("div", "small", n.date_basis === "first published" ? "date published" : "month estimated"));
+      tr.appendChild(dcell);
+      const e = el("td"), src = safeUrl(n.source_url || n.letter_url);
+      const link = (text, href, cls, title) => { const a = el("a", cls, text); a.href = href; a.target = "_blank"; a.rel = "noopener"; if (title) a.title = title; return a; };
+      if (src) e.appendChild(link(n.employer, src, "emp", "Open the notice as the state published it"));
+      else e.appendChild(el("div", null, n.employer));
+      if (n.parent && n.parent.toLowerCase() !== n.employer.toLowerCase()) e.appendChild(el("div", "small", n.parent));
+      if (n.job_titles) e.appendChild(el("div", "small", "Titles: " + n.job_titles));
+      if (n.dup) e.appendChild(el("div", "dupe", "Possibly the same cut as an earlier notice: counted once in job totals"));
+      const page = safeUrl((META.state_pages || {})[n.state]);
+      if (src) e.appendChild(link(/\.pdf(\?|$)/i.test(src) || n.letter_url ? "Notice letter (PDF) ↗" : "State's page for this notice ↗", src, "small srclink"));
+      else if (page) e.appendChild(link(`No link to this notice: ${n.state}'s WARN list ↗`, page, "small srclink nolink", "This state doesn't publish a link for each notice. Find it on the state's list by employer and date."));
+      tr.appendChild(e);
+      tr.appendChild(el("td", null, n.state));
+      tr.appendChild(el("td", "small", n.location));
+      tr.appendChild(el("td", "n", (+n.jobs) ? fmt.format(+n.jobs) : "not given"));
+      const s = el("td");
+      if (n.ai_confidence === "corrected") { const c = el("span", "fixed", "✓ checked by hand"); c.title = "Sector set by hand in the corrections list, not by the AI"; s.appendChild(c); }
+      for (const x of n._sectors) { const sub = n._subs.filter(u => SUBPARENT[u] === x); s.appendChild(el("span", "tag", sub.length ? x + " › " + sub.join(", ") : x)); } if (n.site && n.site !== "unknown") s.appendChild(el("div", "small", n.site)); tr.appendChild(s);
+      tb.appendChild(tr);
+    }
+    $("tbl-sub").textContent = `${fmt.format(rows.length)} notices, newest first` + (rows.length > shown ? ` (showing ${fmt.format(shown)})` : "");
+    $("more").style.display = rows.length > shown ? "" : "none";
+  }
+
+  function chips() {
+    const box = $("chips"); box.textContent = "";
+    const names = { q: "Search", sector: "Sector", sub: "Subsector", site: "Site", state: "State", company: "Company", role: "Role", from: "From", to: "To" };
+    for (const k of Object.keys(names)) if (S[k]) {
+      const c = el("span", "chip", `${names[k]}: ${k === "from" || k === "to" ? dayLabel(S[k]) : S[k]}  ✕`);
+      c.title = "Remove this filter"; c.onclick = () => { S[k] = ""; if (k === "sector") S.sub = ""; syncInputs(); update(); };
+      box.appendChild(c);
+    }
+  }
+
+  function update() {
+    writeHash(); chips();
+    const anyDate = N.filter(n => matches(n, { anyDate: true }));
+    const rows = anyDate.filter(n => (!S.from || n._day >= S.from) && (!S.to || n._day <= S.to));
+    $("t-title").textContent = (S.metric === "j" ? "Jobs affected" : "Notices") + " by month";
+    timeline(anyDate); kpis(rows); explain(rows);
+    const add = (o, k, v) => { o[k] = (o[k] || 0) + v; };
+    const sec = {}, site = {}, comp = {}, st = {};
+    for (const n of rows) {
+      const v = value(n);
+      if (!S.sector || !Object.keys(SUBS).length) for (const x of n._sectors) add(sec, x, v);
+      else if (!S.sub) for (const x of n._subs) if (SUBPARENT[x] === S.sector) add(sec, x, v);
+      if (n.site && n.site !== "unknown") add(site, n.site, v);
+      add(comp, n.parent, v); add(st, n.state, v);
+    }
+    const top = S.sector;
+    if (S.sub) {   // a subsector picked: still show its siblings, for comparison
+      for (const n of N) if (n._subs.length && matches(n, { noSub: true }))
+        for (const x of n._subs) if (SUBPARENT[x] === top) add(sec, x, value(n));
+    }
+    $("sec-title").textContent = top && Object.keys(SUBS).length ? "Subsectors of " + top : "By sector";
+    $("sec-sub").textContent = !top ? "Click a bar to filter and see its subsectors." : S.sub ? `Showing all of ${top}'s subsectors for comparison. Click another to switch, or the highlighted one to go back to all of ${top}.` : `Click a bar, or use the Subsector box, to narrow down. Notices with no subsector aren't shown here.`;
+    bars("b-sector", sec, (k) => {
+      if (isSub(k)) S.sub = S.sub === k ? "" : k; else { S.sector = S.sector === k ? "" : k; S.sub = ""; }
+      shown = 50; syncInputs(); update();
+    }, S.sub || S.sector, 19);
+    bars("b-site", site, toggle("site"), S.site, 12);
+    bars("b-company", comp, toggle("company"), S.company, 15);
+    bars("b-state", st, toggle("state"), S.state, 15);
+    const ids = new Set(rows.map(n => n.id)), role = {}, title = {};
+    for (const t of T) if (ids.has(t.id)) { add(role, t.role, +t.count || 0); add(title, t.title, +t.count || 0); }
+    bars("b-role", role, toggle("role"), S.role, 12);
+    bars("b-title", title, (k) => { S.q = k; syncInputs(); shown = 50; update(); }, null, 12);
+    const lt = META.letters || {};
+    $("jt-sub").textContent = `From ${fmt.format(lt.with_titles || 0)} notice letters published by ${(lt.states || []).join(" and ") || "a few states"}. A sample, not a national count.`;
+    table(rows);
+  }
+
+  function syncInputs() {
+    const has = Object.keys(SUBS).length;
+    fillSelect("f-sub", !has ? "Not available yet" : S.sector ? `All of ${S.sector}` : "Pick a sector first", SUBS[S.sector] || []);
+    for (const o of $("f-sub").options) if (o.value && HAND_CHECK[o.value]) o.textContent = o.value + (SUB_MARK[HAND_CHECK[o.value][0]] || "");
+    $("f-sub").disabled = !S.sector || !has;
+    $("f-q").value = S.q; $("f-sector").value = S.sector; $("f-sub").value = S.sub; $("f-site").value = S.site; $("f-state").value = S.state;
+    $("f-from").value = S.from; $("f-to").value = S.to;
+    $("m-j").classList.toggle("on", S.metric === "j"); $("m-n").classList.toggle("on", S.metric !== "j");
+  }
+  function fillSelect(id, label, values) {
+    const s = $(id); s.textContent = ""; s.appendChild(el("option", null, label)).value = "";
+    for (const v of values) { const o = el("option", null, v); o.value = v; s.appendChild(o); }
+  }
+
+  function downloadCSV() {
+    const rows = N.filter(n => matches(n));
+    const cols = ["month", "date_basis", "notice_date", "first_seen", "effective_date", "state", "employer", "parent", "sectors", "subsectors", "site", "ai_confidence", "location", "jobs", "possible_duplicate_of", "job_titles", "letter_url", "source_url"];
+    const esc = (v) => /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+    const text = [cols.join(",")].concat(rows.map(n => cols.map(c => esc(String(n[c] || ""))).join(","))).join("\n");
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/csv" }));
+    a.download = "POC_UNVERIFIED_warn_notices.csv"; document.body.appendChild(a); a.click(); a.remove();
+  }
+
+  async function load() {
+    const get = async (p) => { const r = await fetch(p, { cache: "no-cache" }); if (!r.ok) throw new Error(p + ": " + r.status); return r; };
+    try {
+      META = await (await get("data/meta.json")).json();
+      N = parseCSV(await (await get("data/notices.csv")).text());
+      T = parseCSV(await (await get("data/job_titles.csv")).text());
+    } catch (e) { $("app").textContent = "Could not load the data (" + e.message + "). Try again in a few minutes."; return; }
+    const roles = {}; for (const t of T) (roles[t.id] = roles[t.id] || []).push(t.role);
+    const today = new Date().toISOString().slice(0, 7);
+    for (const n of N) {
+      n._sectors = n.sectors ? n.sectors.split("; ").filter(Boolean) : [];
+      n._subs = n.subsectors ? n.subsectors.split("; ").filter(Boolean) : [];
+      n._roles = roles[n.id] || [];
+      n._text = (n.employer + " " + n.parent + " " + n.location + " " + n.job_titles).toLowerCase();
+      n.dup = !!n.possible_duplicate_of;
+      n._day = n.month ? dayOf(n) : "";
+    }
+    N = N.filter(n => n.month && n.month <= today);
+    COVERED = new Set((META.coverage || []).filter(c => c.rows > 0 && c.state !== "DC").map(c => c.state)).size || new Set(N.map(n => n.state)).size;
+    const ms = N.map(n => n.month).sort();
+    if (ms.length) for (const id of ["f-from", "f-to"]) { $(id).min = ms[0] + "-01"; $(id).max = new Date().toISOString().slice(0, 10); }
+    ALLMONTHS = []; if (ms.length) for (let m = ms[0]; m <= ms[ms.length - 1]; m = addMonths(m, 1)) ALLMONTHS.push(m);
+    const gen = META.generated ? new Date(META.generated) : null;
+    $("hdr").textContent = `US layoff and closure notices filed under the WARN Act since ${monthLabel((META.since || "").slice(0, 7))}: ${fmt.format(N.length)} notices. Updated daily` + (gen ? `, last on ${gen.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}` : "") + ". Source: state notices collected by Big Local News (Stanford); sectors, companies, sites and job titles tagged by AI.";
+    $("app").textContent = ""; $("app").appendChild($("tpl").content.cloneNode(true));
+    wireInfo();
+    SUBS = META.subsectors || {}; SUBPARENT = {};
+    for (const [k, v] of Object.entries(SUBS)) for (const x of v) SUBPARENT[x] = k;
+    fillSelect("f-sector", "All sectors", [...(META.sectors || [])].sort());
+    fillSelect("f-site", "All sites", (META.sites || []).filter(s => s !== "unknown"));
+    fillSelect("f-state", "All states", [...new Set(N.map(n => n.state))].filter(Boolean).sort());
+    const about = $("about"), notes = [
+      "THIS IS A PROOF OF CONCEPT. Nothing here has been checked by a person. Verify every figure against the original state notice before using it.",
+      "Each row is one WARN notice: an employer's legally required advance warning to a state of a plant closure or mass layoff (usually 50+ workers at a site). Smaller layoffs, and employers who don't file, are not here.",
+      `Coverage: ${COVERED} states plus DC. Not covered: ${NOT_COVERED}. Some states lag or have gaps; see the table below. When comparing periods, check that the states involved were covered in both.`,
+      "Dates: the notice date where the state gives one. Georgia, Michigan, New Jersey, Pennsylvania and Rhode Island publish no notice date, so for them the date is estimated as 60 days before the layoff date; the date_basis column in downloads says which. The From and To filters use these exact days, so for those five states a notice can fall just inside or outside the range you pick.",
+      "Links: an employer's name links to the notice itself where the state publishes one: the letter the employer filed (Ohio, Kentucky, some Michigan notices) or the state's page for that notice (Arizona, Delaware, Hawaii, Kansas, Maine, Vermont). Other states publish only a list or a spreadsheet, so those notices link to the state's WARN page, where you can find them by employer and date. The linked document is the version to check and quote, not this tracker.",
+      "Job counts: about 1 in 12 notices give no job count, mostly from New York, Arizona, Maine, Hawaii and Kansas. Notices that look like the same cut reported twice (same company and job count within 90 days) are counted once in job totals and marked in the table.",
+      "Sectors, parent companies, site types and job titles are assigned by an AI model (" + (META.model || "OpenAI") + "). They are usually right but not always.",
+      "Share a view by copying the page address: it keeps your filters. Downloads are marked as unverified."];
+    for (const t of notes) about.appendChild(el("p", null, t));
+    const cov = $("cov");
+    for (const c of (META.coverage || [])) {
+      const tr = el("tr"); tr.appendChild(el("td", null, c.state)); tr.appendChild(el("td", "n", fmt.format(c.rows)));
+      tr.appendChild(el("td", null, c.latest_notice_date || c.latest_first_seen || "–")); tr.appendChild(el("td", "small", c.status)); cov.appendChild(tr);
+    }
+    readHash(); syncInputs();
+    let deb; $("f-q").oninput = (e) => { clearTimeout(deb); deb = setTimeout(() => { S.q = e.target.value.trim(); shown = 50; update(); }, 200); };
+    for (const k of ["sector", "sub", "site", "state", "from", "to"]) $("f-" + k).onchange = (e) => {
+      S[k] = e.target.value; if (k === "sector") S.sub = ""; shown = 50; syncInputs(); update(); };
+    $("m-j").onclick = () => { S.metric = "j"; syncInputs(); update(); };
+    $("m-n").onclick = () => { S.metric = "n"; syncInputs(); update(); };
+    $("reset").onclick = () => { Object.assign(S, DEFAULTS); shown = 50; syncInputs(); update(); };
+    $("more").onclick = () => { shown += 100; table(N.filter(n => matches(n))); };
+    $("dl").onclick = downloadCSV;
+    let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(update, 150); });
+    window.addEventListener("hashchange", () => { readHash(); syncInputs(); update(); });
+    update();
+  }
+  load();
+})();
+</script>
+</body>
+</html>
